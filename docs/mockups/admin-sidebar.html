@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Sidebar do painel admin — Destak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 40px; }
+  .mock-badge { display: inline-flex; border: 1px dashed var(--gold); border-radius: 9999px; padding: 6px 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; width: fit-content; }
+  h1.display { font-size: clamp(30px,5vw,52px); margin: 10px 0 0; }
+  .frames { display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 980px) { .frames { grid-template-columns: 1fr; } }
+
+  .frame { border: 1px solid var(--cardamom); border-radius: 10px; overflow: hidden; background: var(--rust); }
+  .frame-label { border-bottom: 1px solid var(--cardamom); padding: 8px 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; background: var(--clove); display: flex; justify-content: space-between; }
+
+  /* ======== DESKTOP: sidebar fixa ======== */
+  .desk { display: flex; min-height: 520px; }
+  .desk .side {
+    width: 248px; flex: 0 0 248px; background: var(--clove); border-right: 1px dotted var(--gold);
+    padding: 18px 12px; display: flex; flex-direction: column; gap: 2px;
+    transition: width .2s ease, flex-basis .2s ease, padding .2s ease;
+  }
+  .desk.collapsed .side { width: 72px; flex-basis: 72px; padding: 18px 8px; }
+  .desk.collapsed .side .lbl,
+  .desk.collapsed .side .grp,
+  .desk.collapsed .side .brand span:last-child,
+  .desk.collapsed .side a b,
+  .desk.collapsed .side .foot a { font-size: 0; opacity: 0; width: 0; overflow: hidden; }
+  .desk.collapsed .side a { justify-content: center; padding: 10px 0; }
+  .desk.collapsed .side a .ico { width: auto; font-size: 16px; }
+  .desk.collapsed .side .brand { justify-content: center; padding-bottom: 10px; }
+  .desk.collapsed .side .foot { align-items: center; }
+  .collapse-btn {
+    align-self: flex-end; width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--cardamom); background: transparent; color: var(--gold);
+    cursor: pointer; font-size: 14px; margin-bottom: 6px; line-height: 1;
+  }
+  .desk.collapsed .collapse-btn { align-self: center; }
+  .side a { position: relative; }
+  .desk.collapsed .side a:hover::after {
+    content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+    background: var(--spice); border: 1px solid var(--cardamom); border-radius: 8px; padding: 5px 10px;
+    font-size: 11px; white-space: nowrap; z-index: 5; color: var(--gold);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 14px; }
+  .brand .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; color: var(--clove); font-size: 14px; }
+  .brand b { font-family: var(--font-display); letter-spacing: .14em; font-size: 16px; text-transform: uppercase; }
+  .brand small { display: block; font-size: 8px; letter-spacing: .3em; text-transform: uppercase; opacity: .6; }
+  .grp { margin-top: 14px; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; opacity: .45; padding: 0 12px; }
+  .side a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9999px; font-size: 13px; opacity: .85; cursor: pointer; }
+  .side a:hover { background: rgba(250,174,51,.09); opacity: 1; }
+  .side a.on { background: var(--gold); color: var(--clove); font-weight: 600; opacity: 1; }
+  .side a .ico { width: 18px; text-align: center; font-size: 13px; }
+  .side a b { margin-left: auto; font-size: 10px; background: var(--chili); color: #fff; border-radius: 9999px; padding: 1px 7px; }
+  .side .foot { margin-top: auto; border-top: 1px dotted rgba(250,174,51,.3); padding-top: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .side .foot a { font-size: 12px; opacity: .7; }
+  .desk .main { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .topbar { display: flex; align-items: center; gap: 12px; border-bottom: 1px dotted var(--gold); padding-bottom: 14px; }
+  .topbar h2 { font-family: var(--font-display); font-size: 22px; text-transform: uppercase; margin: 0; }
+  .topbar .who { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 11px; opacity: .8; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--clove); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .kpi { background: var(--spice); border-radius: 6px; padding: 14px; }
+  .kpi span { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 26px; margin-top: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  /* ======== MOBILE: topbar + drawer ======== */
+  .mob { position: relative; min-height: 520px; overflow: hidden; }
+  .mob .topbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px dotted var(--gold); background: var(--clove); }
+  .burger { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--cardamom); display: grid; place-items: center; cursor: pointer; background: transparent; color: var(--gold); }
+  .mob .content { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .mob .dim { position: absolute; inset: 0; background: rgba(20,8,2,.55); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .mob .drawer {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 264px; background: var(--clove);
+    border-right: 1px dotted var(--gold); transform: translateX(-100%); transition: transform .22s ease;
+    padding: 14px 12px; display: flex; flex-direction: column; z-index: 2;
+  }
+  .mob.open .drawer { transform: translateX(0); }
+  .mob.open .dim { opacity: 1; pointer-events: auto; }
+  .drawer .side { display: flex; flex-direction: column; gap: 2px; }
+  .hint { font-size: 11px; opacity: .6; line-height: 1.5; }
+  .demo-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .demo-btns button { border: 1px solid var(--gold); background: transparent; color: var(--gold); border-radius: 9999px; padding: 6px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <span class="mock-badge">Mockup — não é a tela final</span>
+    <h1 class="display">Sidebar do painel admin<br>desktop + mobile</h1>
+    <p class="hint" style="max-width:76ch;margin-top:10px">Proposta: no desktop o menu vira uma <b>sidebar fixa à esquerda</b> (grupos: Geral, Site público, Alunos, Operação + rodapé com “Ver o site” e “Sair”). No mobile vira uma <b>topbar fina com botão hambúrguer</b> que abre um <b>drawer deslizante</b> por cima do conteúdo, com escurecimento atrás. Clique nos itens e no botão “Abrir gaveta” para sentir.</p>
+  </header>
+
+  <div class="frames">
+    <!-- DESKTOP -->
+    <div class="frame">
+      <div class="frame-label"><span>Desktop (≥1024px) — sidebar fixa</span><span>1280px</span></div>
+      <div class="desk" id="desk">
+        <aside class="side">
+          <button class="collapse-btn" id="collapseBtn" aria-label="Recolher/expandir menu" title="Recolher/expandir">☰</button>
+          <div class="brand"><span class="logo">D</span><span><b>Destak</b><small>Painel</small></span></div>
+          <div class="grp">Geral</div>
+          <a class="on" data-tip="Início"><span class="ico">🏠</span> <span class="lbl">Início</span></a>
+          <div class="grp">Site público</div>
+          <a data-tip="Textos da página"><span class="ico">📝</span> <span class="lbl">Textos da página</span></a>
+          <a data-tip="Planos e preços"><span class="ico">💳</span> <span class="lbl">Planos e preços</span></a>
+          <a data-tip="Prova social"><span class="ico">📸</span> <span class="lbl">Prova social</span></a>
+          <a data-tip="Contato e WhatsApp"><span class="ico">⚙️</span> <span class="lbl">Contato e WhatsApp</span></a>
+          <div class="grp">Alunos</div>
+          <a data-tip="Alunos"><span class="ico">👥</span> <span class="lbl">Alunos</span> <b>2</b></a>
+          <a data-tip="Instrutores"><span class="ico">🪪</span> <span class="lbl">Instrutores</span></a>
+          <div class="grp">Operação</div>
+          <a data-tip="Aulas"><span class="ico">📅</span> <span class="lbl">Aulas</span></a>
+          <a data-tip="Pagamentos"><span class="ico">💰</span> <span class="lbl">Pagamentos</span> <b>1</b></a>
+          <a data-tip="Avisos"><span class="ico">🔔</span> <span class="lbl">Avisos</span></a>
+          <div class="foot">
+            <a data-tip="Ver o site">↗ <span class="lbl">Ver o site</span></a>
+            <a data-tip="Sair">⎋ <span class="lbl">Sair</span></a>
+          </div>
+        </aside>
+        <div class="main">
+          <div class="topbar">
+            <h2>Início</h2>
+            <div class="who"><span>admin@destak.com.br</span><span class="avatar">AD</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>Alunos matriculados</span><b>18</b></div>
+            <div class="kpi"><span>Inadimplência</span><b>R$ 1.900</b></div>
+            <div class="kpi"><span>Aulas hoje</span><b>3</b></div>
+            <div class="kpi"><span>Avisos falhados</span><b>0</b></div>
+          </div>
+          <div class="demo-btns">
+            <button id="deskToggle">☰ Recolher / expandir sidebar</button>
+          </div>
+          <p class="hint">Conteúdo da página atual… (botão ☰ no topo da sidebar recolhe para 72px só ícones, com tooltip no hover; no mobile o mesmo ☰ abre a gaveta)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE -->
+    <div class="frame">
+      <div class="frame-label"><span>Mobile (&lt;1024px) — hambúrguer + gaveta</span><span>390px</span></div>
+      <div class="mob" id="mob">
+        <div class="dim" id="dim"></div>
+        <div class="topbar">
+          <button class="burger" id="burger" aria-label="Abrir menu">☰</button>
+          <b style="font-family:var(--font-display);letter-spacing:.14em;text-transform:uppercase;font-size:14px">Destak</b>
+          <span style="margin-left:auto" class="avatar">AD</span>
+        </div>
+        <div class="content">
+          <h2 style="font-family:var(--font-display);font-size:20px;text-transform:uppercase;margin:4px 0">Início</h2>
+          <div class="kpi"><span>Alunos matriculados</span><b>18</b></div>
+          <div class="kpi"><span>Inadimplência</span><b>R$ 1.900</b></div>
+          <div class="demo-btns">
+            <button id="openBtn">Abrir gaveta</button>
+            <button id="closeBtn">Fechar</button>
+          </div>
+        </div>
+        <div class="drawer">
+          <div class="brand" style="display:flex;align-items:center;gap:10px;padding:6px 10px 14px">
+            <span class="logo" style="width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;color:var(--clove);font-size:14px">D</span>
+            <span><b style="font-family:var(--font-display);letter-spacing:.14em;font-size:16px;text-transform:uppercase">Destak</b><small style="display:block;font-size:8px;letter-spacing:.3em;text-transform:uppercase;opacity:.6">Painel</small></span>
+          </div>
+          <div class="side">
+            <div class="grp">Geral</div>
+            <a class="on"><span class="ico">🏠</span> Início</a>
+            <div class="grp">Site público</div>
+            <a><span class="ico">📝</span> Textos da página</a>
+            <a><span class="ico">💳</span> Planos e preços</a>
+            <a><span class="ico">📸</span> Prova social</a>
+            <a><span class="ico">⚙️</span> Contato e WhatsApp</a>
+            <div class="grp">Alunos</div>
+            <a><span class="ico">👥</span> Alunos <b>2</b></a>
+            <a><span class="ico">🪪</span> Instrutores</a>
+            <div class="grp">Operação</div>
+            <a><span class="ico">📅</span> Aulas</a>
+            <a><span class="ico">💰</span> Pagamentos <b>1</b></a>
+            <a><span class="ico">🔔</span> Avisos</a>
+          </div>
+          <div class="foot" style="margin-top:auto;border-top:1px dotted rgba(250,174,51,.3);padding-top:12px;display:flex;flex-direction:column;gap:2px">
+            <a style="font-size:12px;opacity:.7">↗ Ver o site</a>
+            <a style="font-size:12px;opacity:.7">⎋ Sair</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint"><b>Pontos da proposta:</b> grupos com rótulo pequeno; item ativo em pill dourada cheia; badges de pendência (ex.: 2 alunos aguardando); <b>desktop: sidebar retrátil com botão ☰ (hambúrguer, mesmo ícone do mobile) no topo — recolhe para 72px (só ícones, tooltip no hover) e o estado fica salvo no navegador (localStorage);</b> no mobile a gaveta fecha ao tocar fora, ao escolher um item ou no botão fechar; topbar mobile mostra só marca + ☰ + avatar. Mesmos grupos e rotas do menu atual — só muda a disposição.</p>
+</div>
+
+<script>
+  const mob = document.getElementById("mob");
+  document.getElementById("burger").addEventListener("click", () => mob.classList.add("open"));
+  document.getElementById("openBtn").addEventListener("click", () => mob.classList.add("open"));
+  document.getElementById("closeBtn").addEventListener("click", () => mob.classList.remove("open"));
+  document.getElementById("dim").addEventListener("click", () => mob.classList.remove("open"));
+  mob.querySelectorAll(".drawer a").forEach((a) => a.addEventListener("click", () => mob.classList.remove("open")));
+  document.querySelectorAll(".side a").forEach((a) => a.addEventListener("click", () => {
+    document.querySelectorAll(".side a").forEach((x) => x.classList.remove("on"));
+    a.classList.add("on");
+  }));
+  // sidebar retratil (desktop)
+  const desk = document.getElementById("desk");
+  document.getElementById("collapseBtn").addEventListener("click", () => desk.classList.toggle("collapsed"));
+  document.getElementById("deskToggle").addEventListener("click", () => desk.classList.toggle("collapsed"));
+</script>
+</body>
+</html>

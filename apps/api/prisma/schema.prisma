@@ -1,3 +1,7 @@
+// Modelo de dados da fase 2 (subconjunto da secao 12 da spec).
+// Entidades de matricula, aula, cobranca e carrossel entram nas fases 3 e 4,
+// sempre em migrations aditivas.
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,5 +12,497 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// Nenhum modelo nesta fase. As entidades da secao 12 da spec entram na fase 2,
-// em migrations proprias e aditivas (I-15).
+enum Role {
+  ADMIN
+  INSTRUCTOR
+  STUDENT
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+  INACTIVE
+}
+
+enum TokenPurpose {
+  RESET
+  FIRST_ACCESS
+}
+
+enum ContentSection {
+  HEADER
+  HERO
+  TRUST
+  SERVICES
+  HOW
+  PLANS
+  SOCIAL
+  DIFFERENTIALS
+  FAQ
+  CONTACT
+  FINAL
+  FOOTER
+}
+
+enum ContentType {
+  TEXT
+  TEXTAREA
+  URL
+  IMAGE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  FINISHED
+  CANCELED
+}
+
+enum LessonType {
+  PRACTICAL
+  THEORETICAL
+}
+
+enum LessonStatus {
+  SCHEDULED
+  IN_PROGRESS
+  DONE
+  ABSENT
+  CANCELED
+  RESCHEDULED
+}
+
+enum ChargeKind {
+  PLAN
+  INSTALLMENT
+  EXTRA
+}
+
+enum ChargeStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum ChargeMethod {
+  PIX
+  BOLETO
+  CREDIT_CARD
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum CarouselType {
+  TESTIMONIALS
+  APPROVED_PHOTOS
+}
+
+enum MediaType {
+  FOTO
+  VIDEO
+}
+
+model Enrollment {
+  id                  String           @id @default(uuid())
+  studentId           String
+  planId              String
+  contractedPriceCents Int
+  contractedLessons   Int              @default(0)
+  status              EnrollmentStatus @default(ACTIVE)
+  startedAt           DateTime         @default(now())
+  finishedAt          DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  student Student  @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  plan    Plan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  lessons Lesson[]
+
+  @@index([studentId, status])
+}
+
+model Lesson {
+  id                 String       @id @default(uuid())
+  enrollmentId       String
+  instructorId       String
+  type               LessonType   @default(PRACTICAL)
+  scheduledAt        DateTime
+  durationMin        Int          @default(60)
+  status             LessonStatus @default(SCHEDULED)
+  attendanceAt       DateTime?
+  attendanceByUserId String?
+  startedAt          DateTime?
+  endedAt            DateTime?
+  startedByUserId    String?
+  /** true quando o sistema encerrou por tempo (o instrutor esqueceu). */
+  autoClosed         Boolean      @default(false)
+  notes              String?
+  cancelReason       String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  instructor Instructor @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  participants LessonParticipant[]
+  reports      LessonReport[]
+
+  @@index([enrollmentId, scheduledAt])
+  @@index([instructorId, scheduledAt])
+}
+
+/** Quem estava na aula. Inclui o aluno principal e os adicionais da aula coletiva. */
+model LessonParticipant {
+  lessonId  String
+  studentId String
+  createdAt DateTime @default(now())
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, studentId])
+  @@index([studentId])
+}
+
+/** Relatorio do instrutor sobre um aluno especifico dentro da aula. */
+model LessonReport {
+  id               String   @id @default(uuid())
+  lessonId         String
+  studentId        String
+  instructorUserId String
+  performance      String?
+  content          String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, studentId])
+  @@index([studentId])
+}
+
+model Charge {
+  id               String        @id @default(uuid())
+  publicToken      String        @unique
+  kind             ChargeKind    @default(PLAN)
+  method           ChargeMethod
+  status           ChargeStatus  @default(PENDING)
+  planId           String?
+  studentId        String?
+  /** Texto que aparece no boleto e nas telas: nome do plano ou descrição avulsa. */
+  description      String?
+  buyerName        String
+  buyerCpf         String
+  buyerEmail       String?
+  buyerPhone       String
+  amountCents      Int
+  installments     Int           @default(1)
+  externalReference String       @unique
+  asaasPaymentId   String?       @unique
+  asaasCustomerId  String?
+  invoiceUrl       String?
+  pixPayload       String?
+  /** Prova do aceite dos termos no checkout (LGPD art. 8º + CDC). */
+  termsVersion     String?
+  termsAcceptedAt  DateTime?
+  termsAcceptedIp  String?
+  /** Idempotencia do checkout publico e estado da integracao, separado do status financeiro. */
+  idempotencyKey  String?       @unique
+  gatewayState    String        @default("NOT_STARTED")
+  gatewayError    String?
+  /** Risco de chargeback (nao altera ChargeStatus nem paidAt). Enum preservado como veio. */
+  chargebackStatus String?
+  chargebackReason String?
+  dueDate          DateTime?
+  paidAt           DateTime?
+  paidByUserId     String?
+  canceledAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  refunds Refund[]
+
+  @@index([status, dueDate])
+  @@index([planId])
+}
+
+model WebhookEvent {
+  id          String    @id @default(uuid())
+  provider    String    @default("asaas")
+  eventId     String    @unique
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  status      String    @default("RECEIVED")
+  attempts    Int       @default(0)
+  lastError   String?
+  nextRetryAt DateTime?
+  /** Lease do worker (PROCESSING); lease antigo pode ser retomado. */
+  processingAt DateTime?
+}
+
+model Refund {
+  id               String       @id @default(uuid())
+  /** Varios estornos parciais por cobranca; a chave unica e asaasRefundId. */
+  chargeId         String
+  amountCents      Int
+  reason           String
+  status           RefundStatus @default(REQUESTED)
+  asaasRefundId    String?      @unique
+  requestedByUserId String?
+  error            String?
+  createdAt        DateTime     @default(now())
+  completedAt      DateTime?
+
+  charge Charge @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/** Fila de notificacoes (outbox). Sem Redis ainda: o banco faz o papel de fila. */
+model NotificationLog {
+  id             String             @id @default(uuid())
+  channel        String             @default("WHATSAPP")
+  template       String
+  destination    String
+  body           String
+  status         NotificationStatus @default(QUEUED)
+  attempts       Int                @default(0)
+  nextAttemptAt  DateTime           @default(now())
+  error          String?
+  relatedType    String?
+  relatedId      String?
+  /** Chave de efeito unico (ex.: payment-confirmed:<chargeId>); nula nos demais envios. */
+  dedupeKey      String?          @unique
+  /** Lease do worker; SENDING antigo pode ser retomado. */
+  sendingAt      DateTime?
+  createdAt      DateTime           @default(now())
+  sentAt         DateTime?
+
+  @@index([status, nextAttemptAt])
+}
+
+model CarouselItem {
+  id           String       @id @default(uuid())
+  carousel     CarouselType
+  mediaType    MediaType    @default(FOTO)
+  studentName  String?
+  category     String?
+  text         String?
+  imageUrl     String?
+  imageAlt     String?
+  /** Autorizacao de uso de imagem registrada (BR-012). Obrigatorio para publicar com midia. */
+  consentImage Boolean      @default(false)
+  /** Prova do consentimento de imagem (art. 8º, §4º, LGPD). */
+  consentImageAt DateTime?
+  published    Boolean      @default(false)
+  order        Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([carousel, published, order])
+}
+
+model User {
+  id                 String          @id @default(uuid())
+  name               String
+  email              String          @unique
+  passwordHash       String
+  role               Role            @default(STUDENT)
+  status             UserStatus      @default(PENDING)
+  mustChangePassword Boolean         @default(true)
+  /** Incrementa em troca/reset de senha: tokens com ver antigo morrem. */
+  authVersion        Int             @default(0)
+  failedAttempts     Int             @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  sessions       Session[]
+  passwordTokens PasswordResetToken[]
+  student        Student?
+  instructor     Instructor?
+  auditLogs      AuditLog[]
+  plansCreated   Plan[]              @relation("PlanCreatedBy")
+  pricesChanged  PlanPriceHistory[]
+  contentChanged SiteContentRevision[]
+
+  @@index([role, status])
+}
+
+model Session {
+  id        String    @id @default(uuid())
+  userId    String
+  familyId  String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ip        String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+}
+
+model PasswordResetToken {
+  id        String      @id @default(uuid())
+  userId    String
+  tokenHash String      @unique
+  purpose   TokenPurpose @default(FIRST_ACCESS)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  cpf       String   @unique
+  phone     String
+  /** Consentimento para receber avisos por WhatsApp (LGPD). Padrao: nao. */
+  consentWhatsapp Boolean @default(false)
+  /** Prova do consentimento (art. 8º, §4º, LGPD): data/hora em que foi dado. */
+  consentWhatsappAt DateTime?
+  birthDate DateTime?
+  /** Dados do responsavel legal, obrigatorios quando o aluno e menor de 18 (art. 14, LGPD). */
+  guardianName String?
+  guardianCpf String?
+  guardianConsentAt DateTime?
+  /** Quando o cadastro foi excluido/anonimizado (LGPD). Nulo = ativo. */
+  deletedAt DateTime?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  enrollments Enrollment[]
+  lessonParticipants LessonParticipant[]
+  lessonReports      LessonReport[]
+}
+
+model Instructor {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  name      String
+  phone     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  lessons Lesson[]
+}
+
+model Plan {
+  id              String   @id @default(uuid())
+  name            String
+  category        String
+  description     String?
+  priceCents      Int
+  maxInstallments Int      @default(1)
+  includes        String[]
+  active          Boolean  @default(true)
+  order           Int      @default(0)
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdBy    User?              @relation("PlanCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  priceHistory PlanPriceHistory[]
+  enrollments  Enrollment[]
+
+  @@index([active, order])
+}
+
+model PlanPriceHistory {
+  id             String   @id @default(uuid())
+  planId         String
+  oldPriceCents  Int
+  newPriceCents  Int
+  changedByUserId String
+  createdAt      DateTime @default(now())
+
+  plan      Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  changedBy User @relation(fields: [changedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([planId, createdAt])
+}
+
+model SiteContent {
+  id          String         @id @default(uuid())
+  key         String         @unique
+  section     ContentSection
+  type        ContentType    @default(TEXT)
+  value       String         @default("")
+  maxLength   Int            @default(400)
+  required    Boolean        @default(false)
+  updatedAt   DateTime       @updatedAt
+  updatedByUserId String?
+
+  revisions SiteContentRevision[]
+
+  @@index([section])
+}
+
+model SiteContentRevision {
+  id              String   @id @default(uuid())
+  siteContentId   String
+  oldValue        String
+  newValue        String
+  changedByUserId String
+  createdAt       DateTime @default(now())
+
+  siteContent SiteContent @relation(fields: [siteContentId], references: [id], onDelete: Cascade)
+  changedBy   User        @relation(fields: [changedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([siteContentId, createdAt])
+}
+
+model SiteSetting {
+  key             String   @id
+  value           Json
+  updatedByUserId String?
+  updatedAt       DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  action      String
+  entity      String
+  entityId    String?
+  before      Json?
+  after       Json?
+  ip          String?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

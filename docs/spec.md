@@ -1,6 +1,6 @@
 # SPEC — Site da Autoescola Destak
 
-**Versão 0.3.4 · 2026-11-10**
+**Versão 0.7.2 · 2026-11-21**
 
 ---
 
@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | Projeto | Site e painel da Autoescola Destak |
-| Versão | 0.3.4 |
-| Data | 2026-11-10 |
-| Status | Aprovada para planejamento; restam Q-17 e Q-25 |
+| Versão | 0.7.2 |
+| Data | 2026-11-21 |
+| Status | Código completo. Bloqueio externo restante: Q-17 (arquivos reais de marca/conteúdo) |
 | Autor | [A DEFINIR] |
 | Aprovador | dono da Autoescola Destak (2026-11-10) |
 | Ambiente de execução | Node.js 22 LTS, versão exata fixada no repositório; navegadores suportados em NFR-007 |
@@ -292,13 +292,16 @@ O servidor verifica, em toda rota, o perfil **e** o dono do recurso. Filtrar no 
 | BR-028 | O preço cadastrado no plano é o valor **líquido** que a autoescola recebe. As taxas do meio de pagamento são absorvidas pela escola e **não** são somadas ao cliente, que paga exatamente o preço do plano. | Q-03 |
 | BR-029 | Toda cobrança paga registra valor bruto, taxa do gateway e valor líquido; o admin vê os três no painel. | Q-03 |
 | BR-030 | Cartão em até a quantidade máxima de parcelas definida no plano; juros do parcelamento são por conta da escola, dentro da mesma regra de absorção de BR-028. | Q-03 |
-| BR-031 | A Evolution API usa um **número exclusivo** para notificações, nunca o número principal da autoescola, e a conexão é monitorada com alerta no painel quando cai. | Q-12 |
+| BR-031 | A Evolution API roda no modo QR Code (não oficial). O dono **aceitou o risco de banimento e escolheu usar o número principal da escola** (decisão de 2026-11-16, sobrescrevendo a recomendação de número exclusivo). Mitigações obrigatórias: volume baixo, sem disparo em massa, situação da conexão visível no painel (EP-61) com alerta quando cair, e caminho de migração para Cloud API documentado. | Q-12, decisão do dono 2026-11-16 (risco aceito) |
 
 ### 8.1 Transições de aula
 
 | De | Para | Quem | Condição |
 |---|---|---|---|
 | — | `SCHEDULED` | admin | horário livre, matrícula ativa |
+| `SCHEDULED` | `IN_PROGRESS` | instrutor | inicia a aula e escolhe os participantes (um ou vários) |
+| `IN_PROGRESS` | `DONE` | instrutor | encerra a aula; o tempo é calculado pelo servidor |
+| `IN_PROGRESS` | `DONE` | sistema | auto-encerramento após 4 h, sinalizado ao instrutor |
 | `SCHEDULED` | `DONE` | admin | depois do início agendado, com presença |
 | `SCHEDULED` | `ABSENT` | admin | depois do início agendado, sem presença |
 | `SCHEDULED` | `CANCELED` | admin | antes do início; registra motivo |
@@ -792,7 +795,7 @@ Cada requisito tem identificador estável, telas e endpoints associados. Endpoin
 - [ ] Vencimento no passado retorna 422.
 - [ ] Valor zero ou negativo retorna 422.
 - [ ] Falha no Asaas não cria cobrança local órfã.
-- [ ] Parcelamento gera N cobranças vinculadas à mesma origem.
+- [ ] Parcelamento é emitido como **um pagamento com N parcelas** (`installmentCount`), registrado em uma única `Charge` com `installments = N`. A revisão de 0.3.5 trocou a regra anterior ("N cobranças vinculadas") para evitar N boletos separados e N conciliações para o mesmo acordo.
 - [ ] Aluno não acessa este endpoint (403).
 
 #### FR-019 — Cancelamento e estorno
@@ -1187,45 +1190,53 @@ Instrutor sem `userId` não acessa o sistema; o admin cria o acesso ao cadastrar
 
 **Charge**
 
+Modelo **implementado**. A coluna "Obrig." reflete o que está no banco.
+
 | Campo | Tipo | Obrig. | Regra |
 |---|---|---|---|
 | id | uuid | sim | servidor |
-| studentId | uuid | sim | FK `Student` |
-| enrollmentId | uuid | não | FK `Enrollment` |
-| kind | enum | sim | `PLAN`, `INSTALLMENT`, `EXTRA` |
-| description | string | sim | 3–120 |
-| amountCents | int | sim | > 0 |
-| dueDate | date | sim | hoje ou futuro |
+| publicToken | string | sim | único; é o que aparece na URL de pagamento |
+| kind | enum | sim | `PLAN` (compra no site) ou `EXTRA` (cobrança avulsa) |
+| method | enum | sim | `PIX`, `BOLETO`, `CREDIT_CARD` |
 | status | enum | sim | `PENDING`, `PAID`, `OVERDUE`, `CANCELED`, `REFUNDED` |
-| method | enum | não | `PIX`, `BOLETO`, `CREDIT`, `DEBIT` |
-| asaasId | string | não | único |
-| externalReference | string | sim | único; liga evento a cobrança |
-| invoiceUrl | string | não | — |
-| pixPayload | text | não | — |
-| publicToken | string | sim | único, 32 caracteres |
+| planId | uuid | não | FK lógica para `Plan`; nulo em cobrança avulsa |
+| studentId | uuid | não | FK lógica para `Student`; nulo em compra de visitante |
+| description | string | não | texto do boleto e das telas: nome do plano ou descrição avulsa (3–120) |
+| buyerName | string | sim | nome do pagador |
+| buyerCpf | string | sim | 11 dígitos; o Asaas exige CPF |
+| buyerEmail | string | não | — |
+| buyerPhone | string | sim | 10–11 dígitos |
+| amountCents | int | sim | > 0; é o valor **líquido** que a escola recebe |
+| installments | int | sim | 1–12; parcela é um pagamento com `installmentCount` |
+| externalReference | string | sim | único; liga o evento do webhook à cobrança |
+| asaasPaymentId | string | não | único |
+| asaasCustomerId | string | não | reaproveitado entre cobranças do mesmo aluno |
+| invoiceUrl | string | não | página do boleto/Pix no Asaas |
+| pixPayload | text | não | copia-e-cola do Pix |
+| dueDate | datetime | não | hoje ou futuro |
 | paidAt | datetime | não | — |
-| paidByUserId | uuid | não | baixa manual |
-| feeCents | int | não | taxa estimada/confirmada do meio de pagamento |
-| netCents | int | não | `amountCents − feeCents`, quando a escola absorve (BR-029) |
+| paidByUserId | uuid | não | preenchido na baixa manual |
 | canceledAt | datetime | não | — |
-| refundedAt | datetime | não | — |
-| installments | int | sim | 1–12 |
-| groupId | uuid | não | agrupa parcelas da mesma origem |
 
-Índices: `(studentId, status)`, `(status, dueDate)`, `(externalReference)` único, `(asaasId)` único.
+Índices: `(status, dueDate)`, `(planId)`, `(externalReference)` único, `(asaasPaymentId)` único, `(publicToken)` único.
+
+> **Revisão de 0.3.6.** Saíram do modelo planejado: `enrollmentId`, `feeCents`, `netCents`, `groupId` e `refundedAt` — a taxa do gateway ficou como pendência de configuração (Q-03/BR-029) e o estorno é registrado na entidade `Refund`, não em coluna própria. Entraram: `buyerName`, `buyerCpf`, `buyerEmail`, `buyerPhone`, `description`, `asaasPaymentId`, `asaasCustomerId`, `planId` e `publicToken`.
 
 **Refund**
 
 | Campo | Tipo | Obrig. | Regra |
 |---|---|---|---|
 | id | uuid | sim | servidor |
-| chargeId | uuid | sim | único, FK `Charge` |
-| amountCents | int | sim | valor devolvido |
-| reason | string | sim | 10–300 |
+| chargeId | uuid | sim | único, FK `Charge` — um estorno por cobrança |
+| amountCents | int | sim | valor devolvido, já com a retenção aplicada |
+| reason | string | sim | 10–300, obrigatório |
 | status | enum | sim | `REQUESTED`, `PROCESSING`, `DONE`, `FAILED` |
 | asaasRefundId | string | não | — |
-| requestedByUserId | uuid | sim | FK `User` |
-| error | string | não | — |
+| requestedByUserId | uuid | não | autor do estorno |
+| error | string | não | motivo da falha, quando o gateway recusa |
+| completedAt | datetime | não | preenchido só com a confirmação do Asaas |
+
+`WebhookEvent.status` também aceita `UNMATCHED`, usado quando o evento chega para uma cobrança que não existe no nosso banco.
 
 **WebhookEvent**
 
@@ -1370,7 +1381,7 @@ Os endpoints de autoatendimento de senha (`/auth/password/forgot`, `/auth/passwo
 |---|---|---|---|---|---|---|
 | EP-21 | GET | `/me/summary` | aluno | — | próxima aula, em aberto, progresso | 401 |
 | EP-22 | GET | `/me/lessons` | aluno | `status`, `page` | aulas do aluno | 401 |
-| EP-23 | GET | `/me/charges` | aluno | `status`, `page` | cobranças do aluno | 401 |
+| EP-23 | GET | `/me/charges` | aluno | `status`, `page` | cobranças do aluno | 401 | Implementado (sem filtros e paginação ainda) |
 | EP-24 | GET/PATCH | `/me/profile` | aluno | dados de contato | perfil | 401, 409, 422 |
 | EP-59 | GET | `/instructor/lessons` | instrutor | `from`, `to` | aulas que ele ministra | 401, 403 |
 | EP-60 | POST | `/instructor/lessons/:id/analysis` | instrutor | `analysis` (até 2.000) | aula com análise | 401, 403, 404, 409, 422 |
@@ -1401,14 +1412,19 @@ Os endpoints de autoatendimento de senha (`/auth/password/forgot`, `/auth/passwo
 
 ### 13.6 Admin — cobranças
 
-| ID | Método | Rota | Quem | Requisição | Resposta | Erros |
-|---|---|---|---|---|---|---|
-| EP-33 | GET | `/admin/charges` | admin | `studentId`, `status`, `from`, `to`, `page` | lista paginada | 403 |
-| EP-34 | POST | `/admin/charges` | admin | `studentId`, `description`, `amountCents`, `dueDate`, `installments` | cobranças criadas | 403, 409, 422, 502 |
-| EP-35 | POST | `/admin/charges/:id/cancel` | admin | `reason` | cobrança | 403, 404, 409 |
-| EP-36 | POST | `/admin/charges/:id/refund` | admin | `reason` | estorno | 403, 404, 409, 502 |
-| EP-37 | POST | `/admin/charges/:id/mark-paid` | admin | `reason` | cobrança | 403, 404, 409, 422 |
-| EP-38 | GET | `/admin/charges/:id` | admin e aluno dono | — | cobrança | 403, 404 |
+| ID | Método | Rota | Quem | Requisição | Resposta | Erros | Situação |
+|---|---|---|---|---|---|---|---|
+| EP-33 | GET | `/admin/charges` | admin | `studentId`, `status`, `from`, `to`, `page` | lista paginada | 403 | Implementado (sem filtros e paginação ainda) |
+| EP-34 | POST | `/admin/charges` | admin | `studentId`, `description`, `amountCents`, `dueDate`, `installments` (1–12), `method` (`BOLETO`/`PIX`) | cobrança criada | 403, 404, 409, 422, 502 | Implementado |
+| EP-35 | POST | `/admin/charges/:id/cancel` | admin | `reason` (10–300) | cobrança | 403, 404, 409 | Implementado |
+| EP-36 | POST | `/admin/charges/:id/refund` | admin | `reason` (10–300) | estorno com valores | 403, 404, 409, 502 | Implementado |
+| EP-37 | POST | `/admin/charges/:id/mark-paid` | admin | `note` (opcional) | cobrança | 403, 404, 409, 422 | Implementado |
+| EP-38 | GET | `/admin/charges/:id` | admin e aluno dono | — | cobrança | 403, 404 | Pendente (o aluno usa `/public/charges/:token` e `/me/charges`) |
+| EP-62 | GET | `/admin/charges/:id/refund-preview` | admin | — | `daysSincePaid`, `retentionPercent`, `retainedCents`, `refundableCents` | 403, 404, 409 | Implementado (novo) |
+
+**Regra de estorno implementada (BR-009):** até 7 dias corridos do pagamento, retenção de 0%; depois, 10%. A retenção é arredondada **para baixo**, para nunca devolver ao cliente menos do que o devido. O estorno só é dado como concluído quando o Asaas confirma; se o gateway falhar, a cobrança permanece `PAID` e o `Refund` fica com `status = FAILED` e o motivo do erro.
+
+**Cartão de crédito:** implementado como **fatura hospedada do Asaas** (conferido na documentação oficial em 2026-11-16): a API cria a cobrança com `billingType: CREDIT_CARD` sem dados de cartão e devolve `invoiceUrl`; o cliente digita o cartão na página do Asaas e volta pelo `callback.successUrl` para `/pagamento/:token`. Dados de cartão nunca passam pelo nosso servidor. **Não existe tokenização no navegador com chave pública no Asaas** — o endpoint `/v3/creditCard/tokenizeCreditCard` exige a chave secreta e, em produção, depende de habilitação da conta. Parcelamento no cartão: `installmentCount` + `totalValue` na criação, até 21x (Visa/Mastercard) ou 12x (demais bandeiras). Base do sandbox segundo a OpenAPI: `https://api-sandbox.asaas.com` (paths `/v3/...`).
 
 ### 13.7 Admin — planos, conteúdo, relatórios
 
@@ -1516,15 +1532,17 @@ Lista fechada, pendente de confirmação (Q-08):
 
 | Dado | Finalidade | Base legal | Guarda |
 |---|---|---|---|
-| Nome, CPF, e-mail, celular | identificação, contrato e cobrança | execução de contrato | [A DEFINIR] (Q-25) |
-| Endereço | emissão de cobrança e contato | execução de contrato | [A DEFINIR] (Q-25) |
-| Dados de aulas e presença | prestação do serviço e progresso | execução de contrato | [A DEFINIR] (Q-25) |
-| Registro de pagamento | obrigação fiscal e financeira | obrigação legal | [A DEFINIR] (Q-25) |
-| IP e user-agent | segurança e prova de consentimento | legítimo interesse | [A DEFINIR] (Q-25) |
-| Imagem e depoimento | prova social | consentimento | até revogação |
-| Consentimento de WhatsApp | envio de notificações | consentimento | até revogação |
+| Nome, CPF, e-mail, celular | identificação, contrato e cobrança | execução de contrato | 2 anos após o fim da relação (art. 16, I) |
+| Data de nascimento e dados do responsável (menor) | art. 14, LGPD | consentimento do responsável | 2 anos após o fim da relação |
+| Endereço | emissão de cobrança e contato | execução de contrato | 2 anos após o fim da relação |
+| Dados de aulas e presença | prestação do serviço e progresso | execução de contrato | 2 anos após o fim da relação |
+| Registro de pagamento | obrigação fiscal e financeira | obrigação legal | 5 anos (art. 16, II) |
+| IP e user-agent | segurança e prova de consentimento | legítimo interesse | 6 meses |
+| Imagem e depoimento | prova social | consentimento | até revogação (com `consentImageAt` como prova) |
+| Consentimento de WhatsApp | envio de notificações | consentimento | até revogação (com `consentWhatsappAt` como prova) |
+| Aceite dos termos no checkout | prova de contratação | execução de contrato | junto da cobrança (5 anos) |
 
-Coletar apenas o necessário (Q-11). Páginas de política de privacidade e termos de uso obrigatórias. Aviso de cookies apenas se houver analytics ou pixel (Q-16). Caminho para o titular pedir cópia ou exclusão: [A DEFINIR] (Q-25). Registro de auditoria das ações do admin, em especial alteração de valor e emissão, cancelamento e estorno de cobrança.
+Coletar apenas o necessário (Q-11). Páginas de política de privacidade e termos de uso obrigatórias e **dinâmicas** (leem `institution.*`, `legal.dpoEmail` e `legal.foroCity` de `/public/settings`). Sem cookies além do de sessão (Q-16 sem analytics). Caminho para o titular exercer direitos (art. 18–19, prazo de 15 dias): e-mail do encarregado configurado em `legal.dpoEmail`, publicado na política de privacidade. Procedimento de exclusão e plano de incidentes em `docs/ops/lgpd-ops.md`. Menores de 18 exigem consentimento do responsável (`guardianConsentAt`, art. 14). Checkout exige aceite dos termos (`Charge.termsVersion/termsAcceptedAt/termsAcceptedIp`). Registro de auditoria das ações do admin, em especial alteração de valor e emissão, cancelamento e estorno de cobrança.
 
 ### 15.3 Controles técnicos
 
@@ -1556,7 +1574,7 @@ Coletar apenas o necessário (Q-11). Páginas de política de privacidade e term
 |---|---|---|---|
 | Frontend | `localhost:5173` | domínio de homologação [A DEFINIR] (Q-27) | domínio oficial [A DEFINIR] (Q-27) |
 | API | `localhost:3000` | API de homologação [A DEFINIR] (Q-27) | API de produção [A DEFINIR] (Q-27) |
-| Banco | PostgreSQL 16 instalado na máquina (sem Docker) | projeto Supabase de homologação [A DEFINIR] (Q-27) | projeto Supabase de produção [A DEFINIR] (Q-27) |
+| Banco | projeto Supabase `destak-dev` | projeto Supabase de homologação [A DEFINIR] (Q-27) | projeto Supabase de produção [A DEFINIR] (Q-27) |
 | Asaas | sandbox | sandbox | produção |
 | WhatsApp | envio simulado | envio simulado | Evolution API |
 | Dados | exemplo, descartáveis | exemplo controlado | reais |
@@ -1574,7 +1592,7 @@ Coletar apenas o necessário (Q-11). Páginas de política de privacidade e term
 | `COOKIE_DOMAIN` | domínio do cookie de sessão | API |
 | `CORS_ORIGINS` | origens permitidas | API |
 | `APP_PUBLIC_URL` | URL do site | API |
-| `ASAAS_BASE_URL` | URL do Asaas por ambiente | API |
+| `ASAAS_BASE_URL` | URL do Asaas por ambiente (sandbox: `https://api-sandbox.asaas.com`) | API |
 | `ASAAS_API_KEY` | chave da API do Asaas | API |
 | `ASAAS_WEBHOOK_TOKEN` | validação do webhook | API |
 | `EVOLUTION_BASE_URL` | URL da Evolution API | workers |
@@ -1594,7 +1612,7 @@ Coletar apenas o necessário (Q-11). Páginas de política de privacidade e term
 
 ### 16.5 Backup e restauração
 
-Backup diário do banco (NFR-010), retenção [A DEFINIR] (Q-25), restauração testada antes da fase 7. Backup das imagens do Storage conforme política do Supabase. Infraestrutura de API, Redis e Evolution API na Railway (Q-13), com variáveis por ambiente e rollback por versão anterior da imagem.
+Backup diário do banco (NFR-010), retenção **30 dias** (Q-25 aprovada em 2026-11-19), restauração testada antes da fase 7. Backup das imagens do Storage conforme política do Supabase. Infraestrutura de API, Redis e Evolution API na Railway (Q-13), com variáveis por ambiente e rollback por versão anterior da imagem.
 
 ---
 
@@ -1707,7 +1725,7 @@ A implementação deve conferir a norma vigente antes de exibir qualquer exigên
 | Q-23 | Exportação de relatório | não nesta versão | Respondida |
 | Q-26 | Metas de desempenho e disponibilidade | as da tabela NFR | Respondida |
 | Q-27 | Domínios e URLs | domínio oficial em produção e subdomínio em homologação; dois projetos Supabase | Respondida |
-| **Q-25** | Prazo de guarda de dados, contato de privacidade e retenção de backup | **sem resposta** | **Aberta e bloqueadora da fase 7** |
+| **Q-25** | Prazo de guarda de dados, contato de privacidade e retenção de backup | **5 anos fiscal / 2 anos relação / 6 meses logs / mídia até revogação; DPO = campo `legal.dpoEmail` no admin; backup 30 dias** | **Respondida em 2026-11-19** |
 
 ### 20.3 Visuais
 
@@ -1716,7 +1734,7 @@ A implementação deve conferir a norma vigente antes de exibir qualquer exigên
 | Q-18 | Formato do mockup e aprovador | formato da §11.6; aprovação do dono registrada em `decisions.md` | Respondida |
 | Q-19 | Tema | só claro | Respondida |
 | Q-24 | Ordem das seções da landing | a da §11.1 | Respondida |
-| **Q-17** | `design.md` completo, com logo, fotos e textos reais | o `design.md` existe no repositório como referência de estilo; **logo, fotos, textos e aprovação de marca continuam pendentes** | **Aberta e bloqueadora das fases 0 e 1** |
+| **Q-17** | `design.md` completo, com logo, fotos e textos reais | **Operacional no admin** (2026-11-20): logo (`logo.url`), foto do topo (`hero.image`), listas e textos editáveis em Site → Textos da página, com upload comprimido; pendência avisada no Início. **Falta só o dono enviar os arquivos reais** | Antes era bloqueadora das fases 0 e 1; hoje bloqueia só o go-live com marca real |
 
 ### 20.4 Não bloqueadoras
 
@@ -1724,7 +1742,7 @@ A implementação deve conferir a norma vigente antes de exibir qualquer exigên
 |---|---|---|
 | Q-16 | Google Analytics ou Meta Pixel? | sem resposta; fica em Futuro. Se entrar, exige aviso de cookies e três eventos medidos |
 
-**Resumo:** 24 perguntas respondidas e 2 em aberto (Q-17 e Q-25), mais a não bloqueante Q-16.
+**Resumo:** 25 perguntas respondidas (Q-25 respondida em 2026-11-19), resta Q-17 em aberto, mais a não bloqueante Q-16.
 
 ### 20.5 Decisões técnicas
 
@@ -1734,12 +1752,12 @@ A implementação deve conferir a norma vigente antes de exibir qualquer exigên
 |---|---|---|---|---|---|
 | D-01 | API em serviço Node/Docker na Railway, fora do Cloudflare | **Aprovada em 2026-11-10** (Q-13) | o Cloudflare serve estático, não mantém NestJS | Workers com outro framework (muda a stack) | seção 16 |
 | D-02 | Autenticação no NestJS; Supabase só como banco | **Aprovada em 2026-11-10** | controle de sessão, autorização e auditoria no mesmo lugar | Supabase Auth (descartada) | seção 15 |
-| D-03 | Sessão em cookie + token curto com rotação; Argon2id | Pendente | reduz risco de XSS e de senha vazada | JWT em `localStorage` | FR-007 |
+| D-03 | Sessão em cookie + token curto com rotação; Argon2id | **Aprovada em 2026-11-12** | reduz risco de XSS e de senha vazada | JWT em `localStorage` | FR-007 |
 | D-04 | Zod compartilhado, React Hook Form e TanStack Query | **Aprovada em 2026-11-10** | validação única e cache de servidor | formulários manuais | FR-005 |
 | D-05 | BullMQ sobre Redis para webhook e notificação | Pendente | desacopla e permite nova tentativa | processamento síncrono | FR-024, FR-025 |
 | D-06 | Pré-renderização das rotas públicas no build | Pendente | SPA pura prejudica busca e prévia de link | SSR completo | FR-026 |
-| D-07 | RLS ativa sem política pública, ou API REST do Supabase desligada | Pendente | evita acesso direto ao banco pelo navegador | expor RLS com políticas | seção 15.3 |
-| D-08 | `DATABASE_URL` com pooler e `DIRECT_URL` para migrations | Pendente | evita esgotar conexões | conexão direta única | seção 16 |
+| D-07 | RLS ativa sem política pública, ou API REST do Supabase desligada | **Aprovada em 2026-11-12** | evita acesso direto ao banco pelo navegador | expor RLS com políticas | seção 15.3 |
+| D-08 | `DATABASE_URL` com pooler e `DIRECT_URL` para migrations | **Aprovada em 2026-11-12** | evita esgotar conexões | conexão direta única | seção 16 |
 | D-09 | Imagens no Supabase Storage | Pendente | sem disco local em produção | Cloudflare R2 | FR-021 |
 | D-10 | Provedor de e-mail transacional | **Dispensada** (Q-14, BR-027) | não há e-mail de recuperação: só o admin redefine senha | — | FR-009 |
 | D-11 | `/api/v1` + OpenAPI gerado pelo NestJS | **Aprovada em 2026-11-10** | contrato vivo e versionamento | documentação manual | seção 13 |
@@ -1766,3 +1784,14 @@ Com D-01 e D-02 aprovadas, a API roda na Railway e concentra cadastro, sessão, 
 | 0.3.2 | 2026-11-10 | D-04, D-11 e D-13 aprovadas para destravar a fase 0. Implementação da fundação criada: monorepo pnpm, `packages/shared` com Zod, API NestJS com `/health` fora do prefixo `/api/v1`, web com tokens do `design.md`, Dockerfile de deploy, CI e configuração da Railway. |
 | 0.3.3 | 2026-11-10 | Ambiente de desenvolvimento sem Docker: PostgreSQL 16 nativo na máquina (§16.2) e Redis fora até a fase 5. O Dockerfile é mantido exclusivamente como artefato de deploy (D-01, H-21). |
 | 0.3.4 | 2026-11-10 | Hospedagem do frontend trocada de Cloudflare Pages para **Cloudflare Workers com static assets** (§1.1, §16.1, §16.4), com fallback de SPA pelo `wrangler.jsonc`. D-17 aprovada. |
+| 0.3.5 | 2026-11-16 | Fase 4 registrada: §13.6 ganhou coluna de situação e o endpoint EP-62 (`refund-preview`). Regra de estorno (7 dias integral, depois 10%, arredondamento da retenção para baixo) explicitada. Cartão de crédito e EP-34 documentados como pendentes. |
+| 0.3.6 | 2026-11-16 | EP-34 implementado: cobrança avulsa pelo admin (boleto ou Pix, 1 a 12 parcelas) com reúso do cliente no Asaas. EP-23 implementado: o aluno vê as próprias cobranças em `/me/charges` e na área dele. Regra de parcelamento revista: um pagamento com `installmentCount`, uma `Charge` com `installments = N`, em vez de N cobranças separadas. Cartão de crédito segue pendente (4c). |
+| 0.3.7 | 2026-11-16 | **Cartão corrigido contra a documentação oficial do Asaas.** Não existe tokenização no navegador com chave pública; o endpoint de tokenização exige a chave secreta. Fluxo adotado: fatura hospedada (`billingType: CREDIT_CARD` sem dados de cartão → `invoiceUrl` → `callback.successUrl` de volta para `/pagamento/:token`). Base do sandbox oficial: `https://api-sandbox.asaas.com`. Fase 4 concluída. |
+| 0.4.0 | 2026-11-16 | **Fase 5 (WhatsApp) iniciada.** Evolution API em container próprio na Railway, modo QR Code, usando o **mesmo número da escola** (risco de banimento aceito pelo dono — D-18). Outbox em `NotificationLog` com retry e backoff (1min, 5min, 15min, 1h, 4h; máx. 5 tentativas), cron a cada 1 min, envio simulado quando `EVOLUTION_*` está vazio. Webhook de pagamento confirmado enfileira `PAYMENT_CONFIRMED` para o `school.whatsapp` com template editável (`school.whatsappTemplate`). Admin vê envios e estado da conexão em `/admin/notificacoes` (EP-54, EP-55, EP-61, EP-63). |
+| 0.5.0 | 2026-11-17 | **Código completo.** Adicionados: upload de mídia no admin (`POST /admin/media`, Supabase Storage, validação por magic bytes — JPEG/PNG/WebP ≤5 MB, MP4 ≤50 MB); carrossel de prova social editável (`CarouselItem`, publicação exige autorização de imagem — BR-012) com leitura pela landing no build; fase 6 (ficha do aluno com progresso e gráfico de estudo por dia da semana, a partir de aulas com presença); notificações de aula agendada/cancelada com consentimento do aluno (`Student.consentWhatsapp`); páginas de privacidade e termos com estrutura LGPD (valores [A DEFINIR] de Q-25/Q-20); CSP nos headers do Worker; esqueleto de E2E com Playwright (`apps/web/e2e`). |
+| 0.5.1 | 2026-11-18 | **Painel reorganizado em grupos** (aprovado pelo dono): Início com KPIs (alunos matriculados, inadimplência em R$ e contagem, aulas do dia, avisos falhados) e pendências clicáveis via `GET /admin/overview`; Site público com sub-abas (Textos, Planos, Prova social, Contato e WhatsApp — nova tela `/admin/configuracoes`); Alunos com cadastro manual para matrícula no balcão; Pagamentos ordena inadimplentes primeiro em destaque. Etiquetas "aparece em…" rejeitadas pelo dono. |
+| 0.6.1 | 2026-11-20 | **Faixa de exemplo removida e Q-17 operacional no admin.** Landing 100% dirigida pela API (textos, listas numeradas `trust.N.*`/`services.N.*`/`how.N.*`/`faq.N.*`, logo `logo.url`, topo `hero.image`, configurações). Admin de conteúdo tem botão "enviar arquivo" nas chaves de mídia, com upload comprimido (imagem → WebP ≤1920px q82 via sharp; vídeo >10 MB → 720p CRF28 via ffmpeg-static, fallback para o original). Pendência `CONTEUDO_SITE_PENDENTE` no Início avisa o que falta (logo/topo). Rodapé usa dados institucionais das configurações. |
+| 0.7.0 | 2026-11-20 | **Conexão do WhatsApp gerenciada pelo painel (aprovado pelo dono).** Novas rotas `GET /admin/whatsapp/status`, `POST /admin/whatsapp/instance`, `GET /admin/whatsapp/qrcode`, `POST /admin/whatsapp/reconnect`, `DELETE /admin/whatsapp/instance` — **todas só ADMIN** (403 para instrutor/aluno, testado). Regra de **instância única**: 409 ao criar se já existe; no front o formulário de criação só aparece quando não existe. Número normalizado com `55` automático (`normalizePhoneBR`). QR exibido no frontend (`/admin/notificacoes`) com polling de 5s; fallback no campo `integration` (env `EVOLUTION_INTEGRATION` → `WHATSAPP-BAILEYS` → omitir → minúsculo) porque o deploy atual rejeita o valor padrão. Nome da instância salvo em `evolution.instance` e usado pelos envios. |
+| 0.7.1 | 2026-11-20 | **Painel com sidebar responsiva (mockup aprovado).** Desktop ≥1024px: sidebar fixa 248px, **retrátil para 72px (só ícones, botão ☰, tooltip no hover, estado em localStorage)**. Mobile: topbar com ☰ + gaveta deslizante com overlay (fecha ao navegar, no overlay ou no ✕). Mesmos grupos/rotas; badges de pendência (alunos aguardando, cobranças vencidas) direto do `GET /admin/overview`. Aluno e instrutor continuam no layout centralizado, sem menu. Testes do AreaShell (grupos, recolher/expandir, gaveta). |
+| 0.7.2 | 2026-11-21 | **Edição completa e exclusão de aluno (LGPD), mockup aprovado.** `PATCH /admin/students/:id` agora aceita e-mail e CPF (únicos, 409 em duplicidade). Novo `DELETE /admin/students/:id`: com cobranças → **anonimiza** PII e marca `deletedAt` (registros fiscais ficam 5 anos, art. 16, II); sem cobranças → apaga tudo em transação e revoga sessões. Listagem esconde removidos por padrão (`?includeRemoved=true`). Ficha do aluno tem formulário de edição + zona de perigo com modal que pede digitar `EXCLUIR` e explica o modo. Testes do `remove`. |
+| 0.6.0 | 2026-11-19 | **Q-25 respondida e LGPD fechada.** Prazos de guarda aprovados: 5 anos fiscal, 2 anos relação, 6 meses logs, mídia até revogação, backup 30 dias. DPO = campo `legal.dpoEmail` editável no admin e publicado em `/privacidade`. Páginas legais dinâmicas (`/public/settings` alimenta razão social, CNPJ, DPO e foro). Prova de consentimento: `consentWhatsappAt`, `consentImageAt`, e aceite de termos no checkout (`Charge.termsVersion/termsAcceptedAt/termsAcceptedIp`, obrigatório — 422 sem aceite). Menor de 18 exige responsável legal (`birthDate`/`guardian*`/`guardianConsentAt`, art. 14). Runbook de incidentes (art. 48) e pedidos do titular (15 dias) em `docs/ops/lgpd-ops.md`. Acessos: `/admin/acessos` cria admin/instrutor com senha provisória exibida uma vez; redefinir senha de outros exige a senha atual do admin; troca da própria senha não pede a antiga; `/trocar-senha` bloqueia o sistema até trocar quando `mustChangePassword`. |

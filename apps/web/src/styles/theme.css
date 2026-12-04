@@ -49,3 +49,8 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Ancora de navegacao nao fica escondida atras do header sticky (spec 11.4). */
+main [id] {
+  scroll-margin-top: 96px;
+}

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoescola Destak — Mockup Vercel Style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Sans:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --color-paper-white:#fafafa;
+    --color-pure-white:#ffffff;
+    --color-hairline:#ebebeb;
+    --color-ash:#c9c9c9;
+    --color-smoke:#a8a8a8;
+    --color-graphite:#8f8f8f;
+    --color-slate:#7d7d7d;
+    --color-stone:#666666;
+    --color-charcoal:#4d4d4d;
+    --color-obsidian:#171717;
+    --color-carbon:#000000;
+    --color-terminal-green:#297a3a;
+    --font-geist-sans:'Geist Sans',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --font-geist-mono:'JetBrains Mono',ui-monospace,Menlo,Monaco,Consolas,monospace;
+    --text-eyebrow:11px;
+    --leading-eyebrow:1.5;
+    --text-caption:13px;
+    --leading-caption:1.54;
+    --text-body:16px;
+    --leading-body:1.5;
+    --text-heading:30px;
+    --leading-heading:1.1;
+    --tracking-heading:-1.5px;
+    --text-heading-lg:56px;
+    --leading-heading-lg:1;
+    --tracking-heading-lg:-3.36px;
+    --text-display:64px;
+    --leading-display:1;
+    --tracking-display:-3.84px;
+    --font-weight-regular:400;
+    --font-weight-w450:450;
+    --font-weight-medium:500;
+    --font-weight-semibold:600;
+    --spacing-4:4px;
+    --spacing-6:6px;
+    --spacing-8:8px;
+    --spacing-12:12px;
+    --spacing-14:14px;
+    --spacing-16:16px;
+    --spacing-20:20px;
+    --spacing-24:24px;
+    --spacing-32:32px;
+    --spacing-40:40px;
+    --spacing-44:44px;
+    --spacing-208:208px;
+    --page-max-width:1280px;
+    --section-gap:96-128px;
+    --card-padding:16px;
+    --element-gap:12px;
+    --radius-sm:2px;
+    --radius-md:6px;
+    --radius-full:9999px;
+    --radius-nav:2px;
+    --radius-cards:6px;
+    --radius-pills:9999px;
+    --radius-buttons:6px;
+    --shadow-subtle:rgba(0,0,0,0.08) 0 0 0 1px,rgb(250,250,250) 0 0 0 1px;
+    --shadow-subtle-2:rgb(235,235,235) 0 0 0 1px;
+    --surface-page-canvas:#fafafa;
+    --surface-card-surface:#ffffff;
+    --surface-inverted-surface:#171717;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font:var(--text-body)/var(--leading-body) var(--font-geist-sans);color:var(--color-charcoal);background:var(--color-paper-white);max-width:var(--page-max-width);margin:0 auto;padding:var(--spacing-24);}
+  a{color:var(--color-slate);text-decoration:overlay;}
+  h1,h2,h3,h4{font-weight:var(--font-weight-w450);line-height:1;margin:0 0 var(--spacing-8);}
+  h1{font-size:var(--text-display);color:var(--color-obsidian);}
+  h2{font-size:var(--text-heading-lg);color:var(--color-obsidian);}
+  h3{font-size:var(--text-heading);color:var(--color-obsidian);}
+  .container{max-width:var(--page-max-width);margin:0 auto;padding:0 var(--spacing-24);}
+  /* ---- Header ---- */
+  header{background:var(--color-paper-white);border-bottom:1px solid var(--color-hairline);position:sticky;top:0;z-index:50;}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;padding:var(--spacing-12) 0;}
+  .logo{font-size:var(--text-heading-lg);font-weight:var(--font-weight-w450);color:var(--color-obsidian);letter-spacing:-.06em;margin-bottom:var(--spacing-4);}
+  .nav{display:flex;gap:var(--spacing-32);font-size:var(--text-caption);color:var(--color-charcoal);}
+  .nav a{position:relative;padding:var(--spacing-4) 0;}
+  .nav a::after{content:'';position:absolute;width:0;height:2px;bottom:0;left:0;background:var(--color-terminal-green);transition:width .2s;}
+  .nav a:hover::after{width:100%;}
+  .topnav{display:flex;align-items:center;gap:var(--spacing-16);margin-top:var(--spacing-8);}
+  .topnav .ghost{background:transparent;border:none;color:var(--color-charcoal);font:var(--text-caption)/1 var(--font-geist-sans);padding:var(--spacing-4) 0;cursor:pointer;}
+  .topnav .filled{background:var(--color-obsidian);color:var(--color-pure-white);border:none;border-radius:var(--radius-buttons);padding:var(--spacing-6) var(--spacing-12);font:var(--text-caption)/1 var(--font-geist-sans);cursor:pointer;}
+  /* ---- Landing ---- */
+  .hero{background:var(--color-paper-white);padding:var(--spacing-48) var(--spacing-24);margin-bottom:var(--spacing-48);}
+  .hero .headline{font-size:var(--text-display);line-height:var(--leading-display);color:var(--color-obsidian);letter-spacing:var(--tracking-display);margin-bottom:var(--spacing-16);}
+  .hero .eyebrow{font-size:var(--text-eyebrow);color:var(--color-terminal-green);text-transform:uppercase;letter-spacing:var(--tracking-caption);margin-bottom:var(--spacing-24);display:block;font-family:var(--font-geist-mono);}
+  .hero .triangle{width:0;height:0;border-left:30px solid var(--color-obsidian);border-top:20px solid transparent;border-bottom:20px solid transparent;margin-left:var(--spacing-12);}.hero .eyebrow-stack{display:flex;flex-direction:column;gap:var(--spacing-4);}
+  .hero .cta{display:flex;gap:var(--spacing-12);align-items:center;}
+  .hero .cta .ghost{background:transparent;border:1px solid var(--color-hairline);color:var(--color-charcoal);font:var(--text-caption)/1 var(--font-geist-sans);padding:var(--spacing-6) var(--spacing-12);border-radius:var(--radius-buttons);cursor:pointer;}
+  .hero .cta .filled{background:var(--color-obsidian);color:var(--color-pure-white);border:none;border-radius:var(--radius-buttons);padding:var(--spacing-6) var(--spacing-12);font:var(--text-caption)/1 var(--font-geist-sans);cursor:pointer;}
+  .plan-card{background:var(--color-pure-white);border:1px solid var(--color-hairline);border-radius:var(--radius-cards);padding:var(--card-padding);margin-bottom:var(--spacing-16);transition:border-color .2s;}
+  .plan-card:hover{border-color:var(--color-terminal-green);}
+  .plan-card .name{font-size:var(--text-heading-sm);color:var(--color-obsidian);margin-bottom:var(--spacing-4);}
+  .plan-card .price{font-size:var(--text-subheading);color:var(--color-terminal-green);margin-bottom:var(--spacing-4);}
+  .plan-card .badge{display:inline-flex;align-items:center;gap:var(--spacing-4);font-size:var(--text-caption);color:var(--color-pure-white);background:var(--color-terminal-green);padding:var(--spacing-2) var(--spacing-6);border-radius:var(--radius-full);text-transform:uppercase;letter-spacing:var(--tracking-caption);font-family:var(--font-geist-mono);}
+  .plan-card .features{font-size:var(--text-caption);color:var(--color-ash);line-height:1.4;}
+  /* ---- Student Area ---- */
+  .student-area{background:var(--color-paper-white);padding:var(--spacing-48) var(--spacing-24);margin-bottom:var(--spacing-48);}
+  .progress-bar{width:100%;height:var(--spacing-8);background:var(--color-hairline);border-radius:var(--radius-inputs);overflow:hidden;margin:var(--spacing-16) 0;}
+  .progress-fill{height:100%;background:var(--color-terminal-green);width:65%;transition:width .3s;}
+  /* ---- Admin Panel ---- */
+  .admin-panel{display:flex;gap:var(--spacing-24);}
+  .admin-sidebar{width:240px;background:var(--color-paper-white);border-right:1px solid var(--color-hairline);flex-shrink:0;padding:var(--spacing-24);}
+  .sidebar-nav a{display:block;font-size:var(--text-caption);color:var(--color-charcoal);padding:var(--spacing-8) 0;border-bottom:1px solid var(--color-hairline);margin:-1px 0;transition:color .2s;}
+  .sidebar-nav a:hover{color:var(--color-terminal-green);}
+  .sidebar-nav a.active{color:var(--color-terminal-green);}
+  .admin-main{flex:1;padding:var(--spacing-24);}
+  .page-header{background:var(--color-paper-white);padding:var(--spacing-24) var(--spacing-24);margin-bottom:var(--spacing-24);border:1px solid var(--color-hairline);}
+  .page-header h1{font-size:var(--text-heading-lg);margin-bottom:var(--spacing-8);}
+  .table{width:100%;border-collapse:collapse;margin:var(--spacing-16) 0;}
+  .table th,.table td{border:1px solid var(--color-hairline);padding:var(--spacing-8);font-size:var(--text-caption);color:var(--color-charcoal);}
+  .table th{color:var(--color-obsidian);text-align:left;}
+  .bordered-card{background:var(--color-pure-white);border:1px solid var(--color-hairline);border-radius:var(--radius-cards);padding:var(--card-padding);margin-bottom:var(--spacing-16);box-shadow:var(--shadow-subtle);}
+  .inverted-card{background:var(--color-inverted-surface);color:var(--color-pure-white);border:1px solid var(--color-hairline);border-radius:var(--radius-cards);padding:var(--card-padding);margin-bottom:var(--spacing-16);}
+  .fae-label{font-size:var(--text-eyebrow);color:var(--color-obsidian);letter-spacing:var(--tracking-caption);text-transform:uppercase;font-family:var(--font-geist-mono);display:inline-block;margin-bottom:var(--spacing-4);font-weight:var(--font-weight-regular);}
+  .form-group{margin-bottom:var(--spacing-16);}
+  .form-label{display:block;font-size:var(--text-caption);margin-bottom:var(--spacing-4);}
+  .form-input{width:100%;padding:var(--spacing-8) var(--spacing-12);border:1px solid var(--color-hairline);border-radius:var(--radius-inputs);background:var(--color-pure-white);font:inherit;color:var(--color-charcoal);}
+  .form-input:focus{outline:none;border-color:var(--color-terminal-green);}
+  .form-select{appearance:none;width:100%;padding:var(--spacing-8) var(--spacing-12);border:1px solid var(--color-hairline);border-radius:var(--radius-inputs);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M2 5l6 6 6-6' stroke='%238f8f8f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right var(--spacing-12) center/auto;color:var(--color-charcoal);font:inherit;}
+  .form-select option{color:var(--color-charcoal);}
+  .btn{display:inline-flex;align-items:center;gap:var(--spacing-6);background:var(--color-obsidian);color:var(--color-pure-white);font:var(--text-caption)/1 var(--font-geist-sans);padding:var(--spacing-6) var(--spacing-12);border:none;border-radius:var(--radius-buttons);cursor:pointer;}
+  .btn--secondary{background:transparent;border:1px solid var(--color-hairline);color:var(--color-charcoal);padding:var(--spacing-6) var(--spacing-12);cursor:pointer;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100;}
+  .modal{background:var(--color-paper-white);border:1px solid var(--color-hairline);border-radius:var(--radius-cards);padding:var(--spacing-32);width:90%;max-width:480px;position:relative;max-height:90vh;overflow-y:auto;}
+  .modal .close{position:absolute;top:var(--spacing-12);right:var(--spacing-12);background:transparent;border:none;color:var(--color-charcoal);font-size:var(--text-heading);cursor:pointer;}
+  /* ---- Footer ---- */
+  footer{background:var(--color-paper-white);border-top:1px solid var(--color-hairline);padding:var(--spacing-24) var(--spacing-24);margin-top:var(--spacing-48);}
+  .footer-inner{display:flex;justify-content-space-between;align-items:center;flex-wrap:wrap;gap:var(--spacing-24);}
+  .footer-links{display:flex;flex-direction:column;gap:var(--spacing-8);}
+  .footer-copy{font-size:var(--text-caption);color:var(--color-smoke);}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ==== NAV ==== -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">Destak CNH</div>
+      <nav class="nav">
+        <a href="#home">Início</a>
+        <a href="#planos">Planos</a>
+        <a href="#area">Área do Aluno</a>
+        <a href="#admin">Painel</a>
+      </nav>
+      <div class="topnav">
+        <button class="ghost">Login</button>
+        <button class="filled">Cadastro</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==== HERO (LANDING) ==== -->
+  <section id="home" class="hero">
+    <div class="headline">Transforme sua Autoescola com a Destak</div>
+    <div class="eyebrow">O sistema completo para gestão de alunos, pagamentos e WhatsApp</div>
+    <div class="triangle"></div>
+    <div class="eyebrow-stack">
+      <span>Mais de 500 autoescolas já confiam</span>
+      <span>Suporte especializado CNH</span>
+    </div>
+    <div class="cta">
+      <button class="ghost">Assistir Demo</button>
+      <button class="filled">Começar Grátis</button>
+    </div>
+  </section>
+
+  <!-- ==== PLANS ==== -->
+  <section id="planos" style="margin:var(--spacing-48) 0;">
+    <h2>Nossos Planos</h2>
+    <div class="plan-card">
+      <div class="name">Plano Basico</div>
+      <div class="price">R$ 99,00/mês</div>
+      <div class="badge">Mais Escolhido</div>
+      <div class="features">
+        • Acesso ao painel admin<br>
+        • Gestão de alunos<br>
+        • Emissão de boletos<br>
+        • Suporte email
+      </div>
+    </div>
+    <div class="plan-card">
+      <div class="name">Plano Pro</div>
+      <div class="price">R$ 199,00/mês</div>
+      <div class="features">
+        • Tudo do Basico<br>
+        • WhatsApp integrado<br>
+        • Relatórios avançados<br>
+        • API de pagamentos<br>
+        • Instructores
+      </div>
+    </div>
+    <div class="plan-card">
+      <div class="name">Plano Premium</div>
+      <div class="price">R$ 349,00/mês</div>
+      <div class="features">
+        • Tudo do Pro<br>
+        • Gestão de afiliados<br>
+        • Suporte prioritário<br>
+        • CS Personalizado<br>
+        • Marca própria
+      </div>
+    </div>
+  </section>
+
+  <!-- ==== SOCIAL PROOF STRIP ==== -->
+  <section style="margin:var(--spacing-48) 0;">
+    <div class="fae-label">PARA QUEM É</div>
+    <div style="display:flex;gap:var(--spacing-24);overflow-x:auto;padding-bottom:var(--spacing-8);">
+      <div style="min-width:160px;">Auto Escola Gabriel</div>
+      <div style="min-width:160px;">CNH Mais</div>
+      <div style="min-width:160x;">Direção Segura</div>
+      <div style="min-width:160px;">Rápido & Fácil</div>
+    </div>
+  </section>
+
+  <!-- ==== STUDENT AREA ==== -->
+  <section id="area" class="student-area">
+    <h2>Área do Aluno</h2>
+    <p>Seja bem-vindo! Acompanhe seu progresso e realize pagamentos.</p>
+    <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+    <p>Progresso: 65% concluído</p>
+  </section>
+
+  <!-- ==== ADMIN PANEL ==== -->
+  <section id="admin" class="admin-panel">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <div class="sidebar-nav">
+        <a href="#" class="active">Início</a>
+        <a href="#planos-admin">Planos</a>
+        <a href="#alunos-admin">Alunos</a>
+        <a href="#instrutores">Instrutores</a>
+        <a href="#aulas">Aulas</a>
+        <a href="#pagamentos">Pagamentos</a>
+        <a href="#configuracoes">Configurações</a>
+        <a href="#sair">Sair</a>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="admin-main">
+      <!-- Overview -->
+      <div class="page-header" id="overview">
+        <h1>Painel — Visão Geral</h1>
+        <p>KPIs e flags pendentes</p>
+      </div>
+
+      <!-- Plans -->
+      <div class="page-header" id="planos-admin">
+        <h1>Admin → Planos</h1>
+        <div class="bordered-card">
+          <div class="fae-label">Criar Novo Plano</div>
+          <form>
+            <div class="form-group">
+              <label class="form-label">Nome do plano</label>
+              <input class="form-input" placeholder="Ex: Plano Basico">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preço (R$)</label>
+              <input class="form-input" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parcelas</label>
+              <select class="form-select">
+                <option value="1">1</option>
+                <option value="3">3</option>
+                <option value="6">6</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <button type="submit" class="btn">Criar plano</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div class="page-header" id="alunos-admin">
+        <h1>Admin → Alunos</h1>
+        <input class="form-input" placeholder="Buscar por nome, e-mail ou CPF">
+        <table class="table">
+          <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>CPF</th><th>Situação</th><th>Ação</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Maria Silva</td><td>maria@email.com</td><td>123.456.789-00</td><td class="obsidian">Ativa</td><td>Ver detalhes</td></tr>
+            <tr><td>João Pedro</td><td>joao@email.com</td><td>987.654.321-00</td><td class="slate">Pendente</td><td>Ver detalhes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Instructors -->
+      <div class="page-header" id="instrutores">
+        <h1>Admin → Instrutores</h1>
+        <p>Lista de instrutores cadastrados.</p>
+      </div>
+
+      <!-- Lessons -->
+      <div class="page-header" id="aulas">
+        <h1>Admin → Aulas</h1>
+        <p>Programação e controle de aulas.</p>
+      </div>
+
+      <!-- Charges -->
+      <div class="page-header" id="pagamentos">
+        <h1>Admin → Pagamentos</h1>
+        <p>Histórico de cobranças e status.</p>
+      </div>
+
+      <!-- Settings -->
+      <div class="page-header" id="configuracoes">
+        <h1>Admin → Configurações</h1>
+        <p>Configurações do sistema, integrações e preferências.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==== FOOTER ==== -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-links">
+        <h3>Autoescola Destak</h3>
+        <p>Rua das Flores, 100 - São Paulo/SP</p>
+        <p>(11) 98765-4321</p>
+        <p>contato@destak.com.br</p>
+      </div>
+      <div class="footer-links">
+        <h3>Links Rápidos</h3>
+        <a href="#">Planos</a>
+        <a href="#">Área do Aluno</a>
+        <a href="#">Contato</a>
+      </div>
+      <div class="footer-copy">© 2024 Autoescola Destak. Todos os direitos reservados.</div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

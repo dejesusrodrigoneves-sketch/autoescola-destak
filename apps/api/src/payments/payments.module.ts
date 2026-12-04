@@ -1,0 +1,15 @@
+import { Module } from "@nestjs/common";
+import { NotificationsModule } from "../notifications/notifications.module";
+import { CheckoutController } from "./checkout.controller";
+import { CheckoutService } from "./checkout.service";
+import { WebhookController } from "./webhook.controller";
+import { WebhookRetryService } from "./webhook-retry.service";
+import { WebhookService } from "./webhook.service";
+
+@Module({
+  imports: [NotificationsModule],
+  controllers: [CheckoutController, WebhookController],
+  providers: [CheckoutService, WebhookService, WebhookRetryService],
+  exports: [CheckoutService, WebhookService],
+})
+export class PaymentsModule {}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Área do aluno + acessos e senhas — Destak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  .page { max-width: 1200px; margin: 0 auto; padding: 36px 24px 80px; display: flex; flex-direction: column; gap: 48px; }
+  .mock-badge { display: inline-flex; gap: 8px; border: 1px dashed var(--gold); border-radius: 9999px; padding: 6px 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; width: fit-content; }
+  .block-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .block-head h2 { font-family: var(--font-display); font-size: 26px; text-transform: uppercase; margin: 0; line-height: 1; }
+  .block-head p { margin: 0; font-size: 13px; opacity: .75; max-width: 80ch; line-height: 1.55; }
+  .frame { border: 1px solid var(--cardamom); border-radius: 10px; overflow: hidden; background: var(--rust); }
+  .frame-label { border-bottom: 1px solid var(--cardamom); padding: 8px 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; background: var(--clove); }
+  .pad { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--spice); border-radius: 6px; padding: 16px; }
+  .card--deep { background: var(--clove); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 16px; cursor: pointer; }
+  .btn--fill { background: var(--gold); color: var(--clove); }
+  .btn--sm { font-size: 10px; padding: 6px 12px; }
+  .chip { display: inline-flex; border-radius: 9999px; border: 1px solid var(--cardamom); padding: 3px 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  .chip--paid { background: var(--gold); color: var(--clove); border-color: var(--gold); }
+  .chip--open { border-color: var(--chili); color: #ffb3c9; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; font-weight: 600; }
+  .input, .select, .textarea { width: 100%; background: transparent; border: 1px solid var(--cardamom); border-radius: 9999px; color: var(--gold); font-family: var(--font-ui); font-size: 13px; padding: 10px 16px; outline: none; }
+  .textarea { border-radius: 12px; }
+  .select option { background: var(--clove); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hint { font-size: 11px; opacity: .65; line-height: 1.5; margin: 0; }
+  .money { font-family: var(--font-display); font-size: 20px; }
+
+  /* barra de progresso */
+  .progress { height: 14px; border-radius: 9999px; background: var(--clove); overflow: hidden; }
+  .progress > div { height: 100%; background: var(--gold); border-radius: 9999px; }
+
+  .fatura { display: flex; align-items: center; gap: 12px; background: var(--spice); border-radius: 6px; padding: 12px 16px; font-size: 13px; }
+  .fatura .money { font-size: 16px; }
+  .fatura span.meta { opacity: .65; font-size: 11px; }
+  .fatura a { margin-left: auto; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; padding: 8px 10px; border-bottom: 1px dotted rgba(250,174,51,.3); }
+  td { padding: 10px; border-bottom: 1px dotted rgba(250,174,51,.15); vertical-align: middle; }
+  .prov { font-family: ui-monospace, monospace; background: var(--clove); border: 1px dashed var(--gold); border-radius: 8px; padding: 8px 12px; font-size: 14px; letter-spacing: .08em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="block-head">
+    <span class="mock-badge">Mockup · não é a tela final</span>
+    <h1 class="display" style="font-size: clamp(34px, 6vw, 64px); margin-top: 12px;">Área do aluno<br>e acessos/senhas</h1>
+    <p>Três telas: o aluno vendo progresso e faturas pagas, a troca obrigatória de senha no primeiro acesso, e a área do admin para criar acessos e redefinir senhas.</p>
+  </header>
+
+  <!-- ========== 1. ÁREA DO ALUNO ========== -->
+  <section>
+    <div class="block-head">
+      <h2>1. Área do aluno — progresso e faturas</h2>
+      <p>Barra de progresso logo no topo (aulas realizadas de contratadas), depois “a pagar” e “pagas”. Fatura paga mostra valor, data e forma.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-label">Rota /aluno</div>
+      <div class="pad">
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <span class="label">Seu progresso</span>
+            <span class="hint">7 de 20 aulas realizadas</span>
+          </div>
+          <div class="progress" style="margin-top:8px"><div style="width:35%"></div></div>
+          <p class="hint" style="margin-top:8px">Plano B · Carro · 2 agendadas · 1 falta</p>
+        </div>
+
+        <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:4px 0 0">A pagar</h3>
+        <div class="fatura">
+          <span class="money">R$ 1.900</span>
+          <span class="meta">Matrícula B · vence 20/11 · Pix ou boleto</span>
+          <span class="chip chip--open">em aberto</span>
+          <a href="#">Pagar</a>
+        </div>
+
+        <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:4px 0 0">Faturas pagas</h3>
+        <div class="fatura">
+          <span class="money">R$ 950</span>
+          <span class="meta">Parcela 1 de 2 · paga em 05/11 · Pix</span>
+          <span class="chip chip--paid">paga</span>
+          <a href="#">Comprovante</a>
+        </div>
+        <div class="fatura">
+          <span class="money">R$ 950</span>
+          <span class="meta">Parcela 2 de 2 · paga em 05/11 · Pix</span>
+          <span class="chip chip--paid">paga</span>
+          <a href="#">Comprovante</a>
+        </div>
+
+        <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:4px 0 0">Minhas aulas</h3>
+        <p class="hint">Lista como já existe hoje: agendadas, realizadas (com relatório do instrutor) e faltas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. TROCA OBRIGATÓRIA ========== -->
+  <section>
+    <div class="block-head">
+      <h2>2. Primeiro acesso — senha provisória obrigatória</h2>
+      <p>Quem recebe senha provisória cai nessa tela e <b>não consegue usar mais nada</b> até trocar. A troca não pede a senha antiga — a sessão já prova quem é.</p>
+    </div>
+    <div class="frame" style="max-width: 520px;">
+      <div class="frame-label">Rota /trocar-senha (forçada)</div>
+      <div class="pad" style="align-items:center;text-align:center">
+        <h3 style="font-family:var(--font-display);font-size:24px;text-transform:uppercase;margin:0">Defina sua nova senha</h3>
+        <p class="hint">Sua conta foi criada com uma senha provisória. Troque agora para continuar.</p>
+        <div class="field" style="width:100%;text-align:left">
+          <label class="label">Nova senha</label>
+          <input class="input" type="password" value="••••••••••">
+        </div>
+        <div class="field" style="width:100%;text-align:left">
+          <label class="label">Confirmar nova senha</label>
+          <input class="input" type="password" value="••••••••••">
+        </div>
+        <p class="hint" style="text-align:left">Mínimo 8 caracteres, com letra e número.</p>
+        <button class="btn btn--fill" style="width:100%">Salvar nova senha</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. ADMIN: ACESSOS E SENHAS ========== -->
+  <section>
+    <div class="block-head">
+      <h2>3. Admin — Acessos e senhas</h2>
+      <p>Três blocos: trocar a própria senha (sem senha antiga), criar novo admin/instrutor com senha provisória exibida uma vez, e redefinir a senha de qualquer usuário.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-label">Rota /admin/acessos</div>
+      <div class="pad">
+
+        <div class="grid2">
+          <div class="card">
+            <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:0 0 10px">Minha senha</h3>
+            <div class="field"><label class="label">Nova senha</label><input class="input" type="password"></div>
+            <div class="field"><label class="label">Confirmar</label><input class="input" type="password"></div>
+            <p class="hint">Você está logado, então não pedimos a senha antiga.</p>
+            <button class="btn btn--fill btn--sm">Salvar minha senha</button>
+          </div>
+
+          <div class="card">
+            <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:0 0 10px">Criar novo acesso</h3>
+            <div class="field"><label class="label">Perfil</label>
+              <select class="select"><option>Administrador</option><option>Instrutor</option></select>
+            </div>
+            <div class="field"><label class="label">Nome</label><input class="input"></div>
+            <div class="field"><label class="label">E-mail</label><input class="input" type="email"></div>
+            <div class="field"><label class="label">Senha provisória (opcional — se vazio, geramos)</label><input class="input" type="password"></div>
+            <button class="btn btn--fill btn--sm">Criar acesso</button>
+          </div>
+        </div>
+
+        <div class="card card--deep">
+          <p class="label" style="margin-bottom:6px">Senha provisória gerada — copie agora</p>
+          <div class="prov">xK9#2mQp$Lv7</div>
+          <p class="hint">É exibida uma única vez. Entregue ao usuário por um canal seguro. No primeiro acesso ele será obrigado a trocar.</p>
+        </div>
+
+        <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:16px;margin:4px 0 0">Usuários</h3>
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ações</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Administrador</td><td>admin@destak.com.br</td><td><span class="chip">admin</span></td><td>ativo</td>
+              <td class="row"><button class="btn btn--sm">Redefinir senha</button></td>
+            </tr>
+            <tr>
+              <td>Carlos Instrutor</td><td>carlos@destak.com.br</td><td><span class="chip">instrutor</span></td><td>ativo</td>
+              <td class="row"><button class="btn btn--sm">Redefinir senha</button><button class="btn btn--sm">Link de acesso</button></td>
+            </tr>
+            <tr>
+              <td>Camila Ribeiro</td><td>camila@email.com</td><td><span class="chip">aluno</span></td><td>aguardando 1º acesso</td>
+              <td class="row"><button class="btn btn--sm">Redefinir senha</button><button class="btn btn--sm">Link de acesso</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="hint">“Redefinir senha” gera uma provisória nova (exibida uma vez) e obriga a troca no próximo acesso. “Link de acesso” manda o link de 24 h pelo WhatsApp/balcão.</p>
+
+        <p class="hint"><b>Na ficha do aluno</b> (/admin/alunos/:id) aparece a mesma seção “Redefinir senha”, para trocar a senha de um aluno sem saber a antiga.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

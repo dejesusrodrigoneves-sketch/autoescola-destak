@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Ficha do aluno: editar e excluir (LGPD) — Destak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 36px; }
+  .mock-badge { display: inline-flex; border: 1px dashed var(--gold); border-radius: 9999px; padding: 6px 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; width: fit-content; }
+  h1.display { font-size: clamp(28px,4.5vw,48px); margin: 10px 0 0; }
+  .hint { font-size: 12px; opacity: .65; line-height: 1.55; max-width: 78ch; }
+  .frame { border: 1px solid var(--cardamom); border-radius: 10px; overflow: hidden; background: var(--rust); }
+  .frame-label { border-bottom: 1px solid var(--cardamom); padding: 8px 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; background: var(--clove); }
+  .pad { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--spice); border-radius: 6px; padding: 16px; }
+  .card--danger { background: rgba(209,37,92,.12); border: 1px solid var(--chili); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; font-weight: 600; }
+  .input { width: 100%; background: transparent; border: 1px solid var(--cardamom); border-radius: 9999px; color: var(--gold); font-family: var(--font-ui); font-size: 13px; padding: 10px 16px; outline: none; }
+  .input:focus { border-color: var(--gold); outline: 2px solid rgba(250,174,51,.3); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 18px; cursor: pointer; }
+  .btn--fill { background: var(--gold); color: var(--clove); }
+  .btn--danger { border-color: var(--chili); color: #ffb3c9; }
+  .btn--danger:hover { background: rgba(209,37,92,.15); }
+  .chip { display: inline-flex; border-radius: 9999px; border: 1px solid var(--cardamom); padding: 3px 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  .chip--danger { background: var(--chili); color: #fff; border-color: var(--chili); }
+  .chip--gold { background: var(--gold); color: var(--clove); border-color: var(--gold); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
+  .toggle input { appearance: none; width: 36px; height: 20px; border-radius: 9999px; background: var(--cardamom); position: relative; cursor: pointer; transition: background .15s; }
+  .toggle input:checked { background: var(--gold); }
+  .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--clove); transition: transform .15s; }
+  .toggle input:checked::after { transform: translateX(16px); }
+  .modal-veil { background: rgba(20,8,2,.6); border-radius: 6px; padding: 18px; display: flex; justify-content: center; }
+  .modal { background: var(--clove); border: 1px solid var(--chili); border-radius: 10px; padding: 20px; max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .modal h3 { font-family: var(--font-display); font-size: 20px; text-transform: uppercase; margin: 0; color: #ffb3c9; }
+  .modal p, .modal li { font-size: 13px; line-height: 1.55; opacity: .9; }
+  .modal ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .confirm-input { border-color: var(--chili) !important; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; padding: 8px 10px; border-bottom: 1px dotted rgba(250,174,51,.3); }
+  td { padding: 10px; border-bottom: 1px dotted rgba(250,174,51,.15); }
+  tr.removed td { opacity: .45; text-decoration: line-through; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <span class="mock-badge">Mockup — não é a tela final</span>
+    <h1 class="display">Ficha do aluno: editar dados<br>e excluir cadastro (LGPD)</h1>
+    <p class="hint" style="margin-top:10px">Duas adições na ficha do aluno: formulário completo de edição (inclui e-mail e CPF, com validação) e a ação de excluir — que apaga de verdade quando não há cobranças, ou <b>anonimiza</b> quando há registros fiscais (retenção de 5 anos, art. 16, II, LGPD).</p>
+  </header>
+
+  <!-- 1. FICHA COM EDIÇÃO -->
+  <section>
+    <div class="frame">
+      <div class="frame-label">Tela 1 · /admin/alunos/:id — editar dados</div>
+      <div class="pad">
+        <div class="row">
+          <h2 style="font-family:var(--font-display);font-size:22px;text-transform:uppercase;margin:0">Camila Ribeiro</h2>
+          <span class="chip chip--gold">ativa</span>
+        </div>
+        <div class="card">
+          <p class="label" style="margin-bottom:10px">Dados do aluno</p>
+          <div class="grid2">
+            <div class="field"><span class="label">Nome completo</span><input class="input" value="Camila Ribeiro"></div>
+            <div class="field"><span class="label">E-mail (login)</span><input class="input" type="email" value="camila@email.com"></div>
+            <div class="field"><span class="label">CPF</span><input class="input" value="123.456.789-09"></div>
+            <div class="field"><span class="label">Telefone / WhatsApp</span><input class="input" value="(11) 91234-5678"></div>
+            <div class="field"><span class="label">Nascimento</span><input class="input" type="date" value="2008-05-14"></div>
+            <div class="field"><span class="label">Responsável legal (se menor)</span><input class="input" value="Ana Ribeiro"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <label class="toggle"><input type="checkbox" checked> Consentimento de WhatsApp</label>
+            <button class="btn btn--fill">Salvar alterações</button>
+            <span class="hint">✓ salvo às 22:10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ZONA DE PERIGO -->
+  <section>
+    <div class="frame">
+      <div class="frame-label">Tela 2 · mesma ficha, embaixo — excluir cadastro</div>
+      <div class="pad">
+        <div class="card card--danger">
+          <p class="label" style="margin-bottom:8px;color:#ffb3c9">Zona de perigo</p>
+          <p class="hint" style="margin:0 0 10px">Excluir o cadastro é irreversível. Se o aluno tem cobranças registradas, os dados pessoais são <b>anonimizados</b> e os registros fiscais ficam 5 anos (art. 16, II, LGPD). Sem cobranças, o cadastro é apagado de vez.</p>
+          <button class="btn btn--danger">Excluir cadastro…</button>
+        </div>
+
+        <div class="modal-veil">
+          <div class="modal">
+            <h3>Excluir cadastro de Camila Ribeiro?</h3>
+            <p>O aluno tem <b>2 cobranças registradas</b>, então o sistema vai <b>anonimizar</b> os dados pessoais e manter os registros fiscais por <b>5 anos</b>:</p>
+            <ul>
+              <li>nome, e-mail, CPF, telefone, nascimento e responsável viram “removido”</li>
+              <li>cobranças e comprovantes continuam no sistema só pelo prazo fiscal</li>
+              <li>acesso ao painel é encerrado na hora</li>
+            </ul>
+            <p>Para confirmar, digite <b>EXCLUIR</b>:</p>
+            <input class="input confirm-input" placeholder="EXCLUIR">
+            <div class="row">
+              <button class="btn btn--danger">Confirmar exclusão</button>
+              <button class="btn">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LISTA COM REMOVIDOS -->
+  <section>
+    <div class="frame">
+      <div class="frame-label">Tela 3 · /admin/alunos — toggle “mostrar removidos”</div>
+      <div class="pad">
+        <div class="row">
+          <h2 style="font-family:var(--font-display);font-size:20px;text-transform:uppercase;margin:0">Alunos</h2>
+          <label class="toggle" style="margin-left:auto"><input type="checkbox"> Mostrar removidos</label>
+        </div>
+        <table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th></tr></thead>
+          <tbody>
+            <tr><td>Camila Ribeiro</td><td>camila@email.com</td><td><span class="chip chip--gold">ativa</span></td></tr>
+            <tr><td>João Pedro Alves</td><td>joao@email.com</td><td><span class="chip">aguardando acesso</span></td></tr>
+            <tr class="removed"><td>Titular removido</td><td>removido@anonimizado.local</td><td><span class="chip chip--danger">removido em 10/11</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+-- Lock de migracoes do Prisma (obrigatorio para o migrate deploy).
+provider = "postgresql"

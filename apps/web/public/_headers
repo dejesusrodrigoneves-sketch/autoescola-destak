@@ -1,8 +1,10 @@
-# Cabecalhos de seguranca aplicados pelo Cloudflare Pages no deploy do site.
-# A Content-Security-Policy entra na fase 7, quando as origens externas
-# (fontes, API, imagens) estiverem fechadas e testaveis.
+# Cabecalhos de seguranca aplicados pelo Cloudflare Worker no deploy do site.
 
 /*
+  # CSP deliberately permissivo em connect-src porque a API fica em outro
+  # dominio (api.*). Antes do go-live com dominio proprio, troque por:
+  #   connect-src 'self' https://api.seudominio.com.br https://*.supabase.co
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()

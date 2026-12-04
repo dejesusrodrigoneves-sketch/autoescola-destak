@@ -135,8 +135,8 @@ Duas armadilhas que esse Dockerfile resolve:
     "dockerfilePath": "apps/api/Dockerfile"
   },
   "deploy": {
-    "startCommand": "node dist/main.js",
-    "preDeployCommand": "npx prisma migrate deploy",
+    "startCommand": "node apps/api/dist/main.js",
+    "preDeployCommand": "pnpm --filter @destak/api exec prisma migrate deploy",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 60,
     "restartPolicyType": "ON_FAILURE",
@@ -201,7 +201,7 @@ railway variable set JWT_SECRET="$(openssl rand -hex 32)" --service api --enviro
 railway variable set APP_PUBLIC_URL=https://www.destak.com.br --service api --environment production
 railway variable set API_PUBLIC_URL=https://api.destak.com.br --service api --environment production
 railway variable set CORS_ORIGINS=https://www.destak.com.br,https://destak.com.br --service api --environment production
-railway variable set ASAAS_BASE_URL=https://api.asaas.com/v3 --service api --environment production
+railway variable set ASAAS_BASE_URL=https://api.asaas.com --service api --environment production
 railway variable set ASAAS_API_KEY="<chave de produção>" --service api --environment production
 railway variable set ASAAS_WEBHOOK_TOKEN="<token do webhook>" --service api --environment production
 railway variable set STORAGE_DRIVER=supabase --service api --environment production
@@ -306,14 +306,14 @@ admin com senha fixa conhecida — gera senha aleatória e imprime uma vez.
 
 | Ambiente | URL |
 |---|---|
-| produção | `https://api.destak.com.br/api/webhooks/asaas` |
-| desenvolvimento | `https://api-dev.destak.com.br/api/webhooks/asaas` |
+| produção | `https://api.destak.com.br/api/v1/webhooks/asaas` |
+| desenvolvimento | `https://api-dev.destak.com.br/api/v1/webhooks/asaas` |
 
 No painel do Asaas, cadastre o webhook com o mesmo valor de
 `ASAAS_WEBHOOK_TOKEN` do ambiente correspondente. Teste:
 
 ```bash
-curl -i -X POST https://api-dev.destak.com.br/api/webhooks/asaas \
+curl -i -X POST https://api-dev.destak.com.br/api/v1/webhooks/asaas \
   -H "Content-Type: application/json" \
   -H "asaas-access-token: $ASAAS_WEBHOOK_TOKEN" \
   -d '{"id":"evt_teste_1","event":"PAYMENT_RECEIVED","payment":{"id":"pay_inexistente"}}'
@@ -330,7 +330,7 @@ Esperado: `200`. Repita a mesma chamada: `200` também, mas **sem** novo efeito
 |---|---|
 | Build command | `pnpm --filter @destak/web build` |
 | Output directory | `apps/web/dist` |
-| Variável | `VITE_API_URL=https://api.destak.com.br` |
+| Variável | `VITE_API_URL=https://api.destak.com.br/api/v1` |
 | Branch produção | `main` |
 | Branch preview | `develop` → `dev.destak.com.br` |
 
@@ -450,6 +450,18 @@ DNS volta para o alvo da Railway; TTL de 300 s faz o retorno em ~5 min.
 ---
 
 ## 14. Checklist final
+
+**Go-live (produção)**
+- [ ] **Rotacionar TODAS as credenciais que circularam em teste**: senha do banco, `service_role`/`anon` do Supabase, `JWT_SECRET`, chaves do Asaas (sandbox e produção), apikey da Evolution
+- [ ] RLS aplicado no projeto `destak-prod` (`docs/ops/supabase-rls.sql`)
+- [ ] Bucket de mídia público criado no projeto de produção
+- [ ] Domínio próprio no Worker, `SITE_URL`/`API_URL`/`APP_PUBLIC_URL` corretos, CORS restrito ao domínio
+- [ ] Webhook do Asaas de produção cadastrado e testado
+- [ ] Chave de produção do Asaas no ambiente `production`
+- [ ] Evolution: instância conectada (QR Code), `EVOLUTION_*` no ambiente `production`
+- [ ] Backup do Supabase habilitado e restauração testada
+- [ ] Q-17 e Q-25 respondidos e aplicados no conteúdo/legais
+- [ ] CSP de `apps/web/public/_headers` endurecido para o domínio da API
 
 **Development**
 - [ ] `/health` 200 em `api-dev.destak.com.br`

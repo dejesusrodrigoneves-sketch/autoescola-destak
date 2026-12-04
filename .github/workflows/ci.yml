@@ -9,15 +9,39 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NODE_ENV: test
+  DATABASE_URL: postgresql://destak:destak@localhost:5432/destak_test
+  DIRECT_URL: postgresql://destak:destak@localhost:5432/destak_test
+  # Valores exclusivos de CI, sem nenhuma credencial real.
+  JWT_SECRET: ci-only-insecure-test-secret-not-production
+  ASAAS_WEBHOOK_TOKEN: ci-webhook-token-0123456789abcdef0123456789abcdef
+
 jobs:
   check:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: destak
+          POSTGRES_PASSWORD: destak
+          POSTGRES_DB: destak_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U destak -d destak_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 9.15.0
 
       - uses: actions/setup-node@v4
         with:
@@ -27,14 +51,29 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      - name: Prisma generate
+        run: pnpm --filter @destak/api exec prisma generate
+
+      - name: Migrations no Postgres efemero
+        run: pnpm --filter @destak/api exec prisma migrate deploy
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Testes
+      - name: Testes unitarios
         run: pnpm test
 
       - name: Build
         run: pnpm build
+
+      - name: E2E da API (webhook financeiro)
+        run: pnpm --filter @destak/api test:e2e
+
+      - name: Instalar Chromium do Playwright
+        run: pnpm --filter @destak/web exec playwright install --with-deps chromium
+
+      - name: E2E do site (checkout e pagamento)
+        run: pnpm --filter @destak/web test:e2e

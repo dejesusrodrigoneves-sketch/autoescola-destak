@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup v3 · Painel admin simplificado — Destak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  .page { display: flex; min-height: 100vh; }
+  .side {
+    width: 240px; flex: 0 0 240px; background: var(--clove);
+    border-right: 1px dotted var(--gold); padding: 20px 14px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .brand__name { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; }
+  .brand__sub { font-size: 8px; letter-spacing: .3em; text-transform: uppercase; opacity: .65; margin-top: 3px; display: block; }
+  .side__group { margin-top: 16px; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; opacity: .5; padding: 0 12px; }
+  .side a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9999px; font-size: 13px; opacity: .85; cursor: pointer; }
+  .side a:hover { background: rgba(250,174,51,.09); opacity: 1; }
+  .side a[aria-current="page"] { background: var(--gold); color: var(--clove); opacity: 1; font-weight: 600; }
+  .side a b { margin-left: auto; font-size: 10px; background: var(--chili); color: #fff; border-radius: 9999px; padding: 1px 7px; }
+  .side__foot { margin-top: auto; padding-top: 14px; border-top: 1px dotted rgba(250,174,51,.3); font-size: 11px; opacity: .65; }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; gap: 14px; padding: 14px 26px; border-bottom: 1px dotted var(--gold); }
+  .topbar h1 { font-family: var(--font-display); font-size: 24px; text-transform: uppercase; margin: 0; }
+  .crumb { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+  .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; opacity: .85; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: var(--clove); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+
+  .view { padding: 22px 26px 60px; display: none; flex-direction: column; gap: 18px; }
+  .view[data-open="true"] { display: flex; }
+  .screen-note { border: 1px dashed var(--gold); border-radius: 9999px; padding: 6px 14px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; width: fit-content; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--spice); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .kpi--alert { background: rgba(209,37,92,.15); border: 1px solid var(--chili); }
+  .kpi span { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .65; }
+  .kpi b { font-family: var(--font-display); font-size: 30px; line-height: 1; }
+  .kpi small { font-size: 11px; opacity: .6; }
+  .kpi a { font-size: 11px; margin-top: 4px; text-decoration: underline; text-underline-offset: 3px; }
+
+  .todo { display: flex; align-items: center; gap: 12px; background: var(--spice); border-radius: 6px; padding: 13px 16px; font-size: 13px; }
+  .todo .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chili); flex: 0 0 auto; }
+  .todo a { margin-left: auto; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+
+  .cobranca { display: flex; align-items: center; gap: 12px; border-radius: 6px; padding: 13px 16px; font-size: 13px; background: var(--spice); }
+  .cobranca--inad { background: rgba(209,37,92,.15); border: 1px solid var(--chili); }
+  .chip { border-radius: 9999px; padding: 3px 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--cardamom); }
+  .chip--alert { background: var(--chili); color: #fff; border-color: var(--chili); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 9px 18px; cursor: pointer; }
+  .btn--fill { background: var(--gold); color: var(--clove); }
+  .hint { font-size: 11px; opacity: .6; line-height: 1.5; }
+  @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 860px) {
+    .page { flex-direction: column; }
+    .side { width: 100%; flex: none; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px 12px; }
+    .side__group, .side__foot, .brand__sub { display: none; }
+    .side a { white-space: nowrap; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="side">
+    <div><span class="brand__name">Destak</span><span class="brand__sub">Painel</span></div>
+    <div class="side__group">Geral</div>
+    <a data-nav="inicio" aria-current="page">🏠 Início</a>
+    <div class="side__group">Site público</div>
+    <a data-nav="site">🌐 Site <span style="opacity:.6">(textos, planos, prova social, contato)</span></a>
+    <div class="side__group">Alunos</div>
+    <a data-nav="alunos">👥 Alunos <b>2</b></a>
+    <a data-nav="instrutores">🪪 Instrutores</a>
+    <div class="side__group">Operação</div>
+    <a data-nav="aulas">📅 Aulas</a>
+    <a data-nav="pagamentos">💳 Pagamentos <b>1</b></a>
+    <a data-nav="avisos">🔔 Avisos</a>
+    <div class="side__foot"><a data-nav="topo">← Ver o site</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div><span class="crumb" id="crumb">Painel</span><h1 id="pageTitle">Início</h1></div>
+      <div class="who"><span>admin@destak.com.br</span><span class="avatar">AD</span></div>
+    </header>
+
+    <!-- INÍCIO -->
+    <section class="view" data-view="inicio" data-open="true">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <div class="cards">
+        <div class="kpi"><span>Alunos matriculados</span><b>18</b><small>de 24 cadastrados · 2 aguardando acesso</small><a data-jump="alunos">Ir para Alunos</a></div>
+        <div class="kpi kpi--alert"><span>Inadimplência</span><b>R$ 1.900</b><small>1 cobrança vencida · 2 em aberto</small><a data-jump="pagamentos">Ir para Pagamentos</a></div>
+        <div class="kpi"><span>Aulas hoje</span><b>3</b><small>na agenda</small><a data-jump="aulas">Ir para Aulas</a></div>
+        <div class="kpi"><span>Avisos falhados</span><b>0</b><small>WhatsApp conectado</small><a data-jump="avisos">Ver Avisos</a></div>
+      </div>
+      <h3 style="font-family:var(--font-display);text-transform:uppercase;font-size:18px;margin:6px 0 0">Pendências</h3>
+      <div class="todo"><span class="dot"></span> WhatsApp da escola não configurado — avisos de pagamento não chegam <a data-jump="site">Configurar em Site → Contato</a></div>
+      <div class="todo"><span class="dot"></span> 1 cobrança vencida (R$ 1.900) <a data-jump="pagamentos">Cobrar</a></div>
+    </section>
+
+    <!-- SITE -->
+    <section class="view" data-view="site">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Sub-abas: Textos da página · Planos e preços · Prova social · Contato e WhatsApp. Botão “Ver o site ↗” abre a página pública em outra aba.</p>
+    </section>
+
+    <!-- ALUNOS -->
+    <section class="view" data-view="alunos">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Lista de alunos. Clique no nome para a ficha (aulas, progresso, pagamentos, acesso).</p>
+      <button class="btn btn--fill" style="width:fit-content">+ Inserir aluno manualmente</button>
+      <p class="hint">Para matrícula feita no balcão, sem passar pelo site. O aluno recebe o link de primeiro acesso depois.</p>
+      <div class="todo"><span class="dot" style="background:var(--gold)"></span> Camila Ribeiro — aguardando primeiro acesso <a>Novo link</a></div>
+    </section>
+
+    <!-- INSTRUTORES -->
+    <section class="view" data-view="instrutores">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Cadastro de instrutor + link de primeiro acesso. O instrutor vê só as aulas dele.</p>
+    </section>
+
+    <!-- AULAS -->
+    <section class="view" data-view="aulas">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Agenda. Agendar avisa o aluno no WhatsApp (se ele tiver consentido).</p>
+    </section>
+
+    <!-- PAGAMENTOS -->
+    <section class="view" data-view="pagamentos">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Inadimplentes (vencidos) aparecem primeiro, em destaque vermelho.</p>
+      <div class="cobranca cobranca--inad">
+        <b>R$ 1.900</b> · João Pedro Alves · venceu 10/11 <span class="chip chip--alert">inadimplente</span>
+        <span style="margin-left:auto"><button class="btn" style="font-size:10px;padding:5px 10px">Ver</button></span>
+      </div>
+      <div class="cobranca">
+        <b>R$ 1.900</b> · Camila Ribeiro · vence 20/11 <span class="chip">em aberto</span>
+        <span style="margin-left:auto"><button class="btn" style="font-size:10px;padding:5px 10px">Ver</button></span>
+      </div>
+      <div class="cobranca">
+        <b>R$ 3.100</b> · Fernanda Lima · pago em 12/11 <span class="chip" style="background:var(--gold);color:var(--clove);border-color:var(--gold)">pago</span>
+      </div>
+    </section>
+
+    <!-- AVISOS -->
+    <section class="view" data-view="avisos">
+      <span class="screen-note">Mockup v3 — não é a tela final</span>
+      <p class="hint">Fila de envios de WhatsApp e status da conexão da Evolution API.</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const titles = {
+    inicio: ["Painel", "Início"], site: ["Site", "Site público"], alunos: ["Alunos", "Alunos"],
+    instrutores: ["Alunos", "Instrutores"], aulas: ["Operação", "Aulas"],
+    pagamentos: ["Operação", "Pagamentos"], avisos: ["Operação", "Avisos"],
+  };
+  const links = document.querySelectorAll("[data-nav]");
+  const views = document.querySelectorAll(".view[data-view]");
+  const crumb = document.getElementById("crumb");
+  const pageTitle = document.getElementById("pageTitle");
+  links.forEach((link) => link.addEventListener("click", () => {
+    const key = link.dataset.nav;
+    if (key === "topo") return;
+    links.forEach((l) => l.removeAttribute("aria-current"));
+    link.setAttribute("aria-current", "page");
+    views.forEach((v) => { v.dataset.open = String(v.dataset.view === key); });
+    crumb.textContent = titles[key][0];
+    pageTitle.textContent = titles[key][1];
+  }));
+  document.querySelectorAll("[data-jump]").forEach((l) => l.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelector(`[data-nav="${l.dataset.jump}"]`)?.click();
+  }));
+</script>
+</body>
+</html>

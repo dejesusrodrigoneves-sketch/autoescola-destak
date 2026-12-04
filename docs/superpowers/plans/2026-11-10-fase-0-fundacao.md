@@ -281,32 +281,24 @@ pnpm --filter web build   # sem erro
 
 ---
 
-## 7. Passo 5 — Banco local nativo (sem Docker)
+## 7. Passo 5 — Banco no Supabase
 
-**Objetivo:** PostgreSQL 16 rodando na máquina, com o papel e o banco que o `.env` espera. Redis fica de fora até a fase 5.
+**Objetivo:** projeto `destak-dev` respondendo, com `DATABASE_URL` (pooler) e `DIRECT_URL` (direta) preenchidas. Redis fica de fora até a fase 5.
 
-```powershell
-winget install PostgreSQL.PostgreSQL.16
-```
+Não há PostgreSQL local. O banco de desenvolvimento é o Supabase:
 
-Depois, uma única vez:
-
-```bash
-psql -U postgres -h localhost -c "CREATE ROLE destak LOGIN PASSWORD 'destak' CREATEDB;"
-psql -U postgres -h localhost -c "CREATE DATABASE destak OWNER destak;"
-```
-
-O `CREATEDB` não é enfeite: o Prisma cria um banco temporário (*shadow database*) nas migrations de desenvolvimento. Sem essa permissão, `prisma migrate dev` falha.
-
-`.env.example` já aponta para `postgresql://destak:destak@localhost:5432/destak`. O Redis aparece comentado, com a nota de que volta na fase 5. Nenhuma variável de Docker é necessária.
+1. Supabase → **Project Settings → Database → Connection string**
+2. Copie a **Transaction pooler** (porta `6543`) para `DATABASE_URL`, mantendo `?pgbouncer=true`
+3. Copie a **Session pooler** (porta `5432`) para `DIRECT_URL`
+4. Cole as duas no `.env` da raiz
 
 **Verificação:**
 ```bash
-psql "postgresql://destak:destak@localhost:5432/destak" -c "select version();"
-# esperado: PostgreSQL 16.x
+pnpm --filter @destak/api exec prisma migrate status
+# lista o banco e informa que nao ha migrations aplicadas
 ```
 
-O `docker-compose.yml` fica apenas como comentário explicando a decisão; nenhum serviço sobe.
+Migration inicial usa `prisma migrate diff` + `migrate deploy`, porque o Supabase não oferece banco de sombra. O passo a passo está no README, seção "Banco: Supabase".
 
 ---
 
