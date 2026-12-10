@@ -1,4 +1,3 @@
-import { test, expect } from "vitest";
 import { formatPhoneDisplay, formatCPF, formatDateBR, formatDateTimeBR, formatAddress, formatCurrency, formatInstallments } from "./notifications.service";
 
 describe("formatPhoneDisplay", () => {

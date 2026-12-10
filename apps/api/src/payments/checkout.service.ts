@@ -19,6 +19,15 @@ export type CheckoutInput = {
   phone: string;
   email: string | undefined;
   method: "PIX" | "BOLETO" | "CREDIT_CARD";
+  /** yyyy-MM-dd (opcional). */
+  birthDate?: string | undefined;
+  address?: string | undefined;
+  addressNumber?: string | undefined;
+  complement?: string | undefined;
+  province?: string | undefined;
+  postalCode?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
   installments: number | undefined;
   consentTerms: boolean;
   ip: string | null;
@@ -39,6 +48,14 @@ type StoredCharge = {
   buyerCpf: string;
   buyerEmail: string | null;
   buyerPhone: string;
+  buyerBirthDate: Date | null;
+  buyerAddress: string | null;
+  buyerAddressNumber: string | null;
+  buyerAddressComplement: string | null;
+  buyerProvince: string | null;
+  buyerPostalCode: string | null;
+  buyerCity: string | null;
+  buyerState: string | null;
   asaasCustomerId: string | null;
   asaasPaymentId: string | null;
   invoiceUrl: string | null;
@@ -78,8 +95,23 @@ function sameCheckout(input: CheckoutInput, charge: StoredCharge): boolean {
     charge.buyerPhone === input.phone.replace(/\D/g, "") &&
     charge.buyerEmail === (input.email?.trim().toLowerCase() || null) &&
     charge.method === input.method &&
-    charge.installments === (input.installments ?? 1)
+    charge.installments === (input.installments ?? 1) &&
+    (charge.buyerAddress ?? null) === (input.address?.trim() || null) &&
+    (charge.buyerAddressNumber ?? null) === (input.addressNumber?.trim() || null) &&
+    (charge.buyerAddressComplement ?? null) === (input.complement?.trim() || null) &&
+    (charge.buyerProvince ?? null) === (input.province?.trim() || null) &&
+    (charge.buyerPostalCode ?? null) === (input.postalCode?.replace(/\D/g, "") || null) &&
+    (charge.buyerCity ?? null) === (input.city?.trim() || null) &&
+    (charge.buyerState ?? null) === (input.state?.trim().toUpperCase() || null)
   );
+}
+
+/** 'yyyy-MM-dd' -> Date em UTC (meia-noite), sem deslocar o dia pelo fuso. */
+function parseBirthDate(value: string | undefined): Date | null {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  return new Date(Date.UTC(year, month - 1, day));
 }
 
 @Injectable()
@@ -186,6 +218,14 @@ export class CheckoutService {
             buyerCpf: cpf,
             buyerEmail: input.email?.trim().toLowerCase() || null,
             buyerPhone: input.phone.replace(/\D/g, ""),
+            buyerBirthDate: parseBirthDate(input.birthDate),
+            buyerAddress: input.address?.trim() || null,
+            buyerAddressNumber: input.addressNumber?.trim() || null,
+            buyerAddressComplement: input.complement?.trim() || null,
+            buyerProvince: input.province?.trim() || null,
+            buyerPostalCode: input.postalCode?.replace(/\D/g, "") || null,
+            buyerCity: input.city?.trim() || null,
+            buyerState: input.state?.trim().toUpperCase() || null,
             amountCents: plan.priceCents,
             installments,
             externalReference,
@@ -218,12 +258,19 @@ export class CheckoutService {
 
     if (!current.asaasCustomerId) {
       try {
+        const birthDate = current.buyerBirthDate;
         const customer = await this.asaas.createCustomer({
           name: current.buyerName,
           cpfCnpj: current.buyerCpf,
           email: current.buyerEmail ?? undefined,
           mobilePhone: current.buyerPhone,
           externalReference: current.externalReference,
+          birthDate: birthDate ? birthDate.toISOString().slice(0, 10) : undefined,
+          address: current.buyerAddress ?? undefined,
+          addressNumber: current.buyerAddressNumber ?? undefined,
+          complement: current.buyerAddressComplement ?? undefined,
+          province: current.buyerProvince ?? undefined,
+          postalCode: current.buyerPostalCode ?? undefined,
         });
 
         current = (await db.charge.update({

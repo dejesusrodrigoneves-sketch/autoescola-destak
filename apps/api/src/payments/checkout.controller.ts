@@ -46,6 +46,47 @@ class CheckoutDto {
   @IsIn(["PIX", "BOLETO", "CREDIT_CARD"], { message: "Forma de pagamento inválida" })
   method!: "PIX" | "BOLETO" | "CREDIT_CARD";
 
+  /** Data de nascimento (LGPD: dado necessario para o contato da autoescola). */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "Nascimento deve estar no formato AAAA-MM-DD" })
+  birthDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 120, { message: "Endereço inválido" })
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 20, { message: "Número do endereço inválido" })
+  addressNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 60, { message: "Complemento inválido" })
+  complement?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 60, { message: "Bairro inválido" })
+  province?: string;
+
+  @IsOptional()
+  @Matches(/^\d{5}-?\d{3}$/, { message: "CEP inválido" })
+  postalCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 60, { message: "Cidade inválida" })
+  city?: string;
+
+  @IsOptional()
+  @IsIn(
+    ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"],
+    { message: "UF inválida" },
+  )
+  state?: string;
+
   @IsOptional()
   @IsInt()
   @Min(1, { message: "Mínimo de 1 parcela" })
@@ -77,6 +118,14 @@ export class CheckoutController {
       phone: dto.phone,
       email: dto.email,
       method: dto.method,
+      birthDate: dto.birthDate,
+      address: dto.address,
+      addressNumber: dto.addressNumber,
+      complement: dto.complement,
+      province: dto.province,
+      postalCode: dto.postalCode,
+      city: dto.city,
+      state: dto.state,
       installments: dto.installments,
       consentTerms: dto.consentTerms,
       ip: request.ip ?? null,

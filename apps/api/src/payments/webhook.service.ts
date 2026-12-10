@@ -256,6 +256,7 @@ export class WebhookService {
         asaasPaymentId: true,
         description: true,
         installments: true,
+        paidAt: true,
       },
     });
 

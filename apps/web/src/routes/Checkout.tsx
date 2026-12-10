@@ -21,6 +21,11 @@ type CheckoutResult = {
 
 type Method = "PIX" | "BOLETO" | "CREDIT_CARD";
 
+const UFS = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
+  "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+];
+
 const methodLabel: Record<Method, { title: string; hint: string }> = {
   PIX: { title: "Pix", hint: "aprova na hora" },
   BOLETO: { title: "Boleto", hint: "vence em 3 dias" },
@@ -78,6 +83,21 @@ export function Checkout() {
     const form = new FormData(event.currentTarget);
 
     try {
+      // Campos opcionais so vao no payload quando preenchidos, para o servidor
+      // distinguir "ausente" de "vazio".
+      const optional = (name: string, transform?: (value: string) => string) => {
+        const raw = String(form.get(name) ?? "").trim();
+        return raw ? (transform ? transform(raw) : raw) : undefined;
+      };
+      const birthDate = optional("birthDate");
+      const address = optional("address");
+      const addressNumber = optional("addressNumber");
+      const complement = optional("complement");
+      const province = optional("province");
+      const postalCode = optional("postalCode", (value) => value.replace(/\D/g, ""));
+      const city = optional("city");
+      const state = optional("state", (value) => value.toUpperCase());
+
       const payload = {
         planId: plan.id,
         name: String(form.get("name") ?? "").trim(),
@@ -86,6 +106,14 @@ export function Checkout() {
         ...(String(form.get("email") ?? "").trim()
           ? { email: String(form.get("email") ?? "").trim().toLowerCase() }
           : {}),
+        ...(birthDate ? { birthDate } : {}),
+        ...(address ? { address } : {}),
+        ...(addressNumber ? { addressNumber } : {}),
+        ...(complement ? { complement } : {}),
+        ...(province ? { province } : {}),
+        ...(postalCode ? { postalCode } : {}),
+        ...(city ? { city } : {}),
+        ...(state ? { state } : {}),
         method,
         ...(method === "CREDIT_CARD" ? { installments } : {}),
         consentTerms: consentAccepted,
@@ -177,6 +205,87 @@ export function Checkout() {
               </span>
               <input name="email" type="email" className={fieldClass()} />
             </label>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  Data de nascimento
+                </span>
+                <input name="birthDate" type="date" required className={fieldClass()} />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  CEP (opcional)
+                </span>
+                <input
+                  name="postalCode"
+                  inputMode="numeric"
+                  pattern="\d{5}-?\d{3}"
+                  title="CEP com 8 dígitos"
+                  placeholder="22000-000"
+                  className={fieldClass()}
+                />
+              </label>
+            </div>
+
+            <fieldset className="flex flex-col gap-3">
+              <legend className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                Endereço (para o contato da autoescola)
+              </legend>
+
+              <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                    Rua / logradouro
+                  </span>
+                  <input name="address" required maxLength={120} className={fieldClass()} />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                    Número
+                  </span>
+                  <input name="addressNumber" required maxLength={20} className={fieldClass()} />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                    Complemento (opcional)
+                  </span>
+                  <input name="complement" maxLength={60} className={fieldClass()} />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                    Bairro
+                  </span>
+                  <input name="province" required maxLength={60} className={fieldClass()} />
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                    Cidade
+                  </span>
+                  <input name="city" required maxLength={60} className={fieldClass()} />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">UF</span>
+                  <select name="state" required defaultValue="RJ" className={fieldClass()}>
+                    {UFS.map((uf) => (
+                      <option key={uf} value={uf}>
+                        {uf}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </fieldset>
 
             <fieldset className="flex flex-col gap-2">
               <legend className="text-[10px] uppercase tracking-[0.12em] opacity-70">

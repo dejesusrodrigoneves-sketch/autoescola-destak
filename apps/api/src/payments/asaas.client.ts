@@ -20,6 +20,13 @@ export type AsaasCustomerInput = {
   email: string | undefined;
   mobilePhone: string | undefined;
   externalReference: string | undefined;
+  /** yyyy-MM-dd; usado no aviso de WhatsApp e no cadastro do cliente. */
+  birthDate?: string | undefined;
+  address?: string | undefined;
+  addressNumber?: string | undefined;
+  complement?: string | undefined;
+  province?: string | undefined;
+  postalCode?: string | undefined;
 };
 
 export type AsaasPaymentInput = {

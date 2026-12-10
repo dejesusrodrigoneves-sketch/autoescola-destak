@@ -206,6 +206,15 @@ model Charge {
   buyerPhone       String
   amountCents      Int
   installments     Int           @default(1)
+  /** Dados complementares do comprador coletados no checkout (usados no aviso de WhatsApp). */
+  buyerBirthDate         DateTime?
+  buyerAddress           String?
+  buyerAddressNumber     String?
+  buyerAddressComplement String?
+  buyerProvince          String?
+  buyerPostalCode        String?
+  buyerCity              String?
+  buyerState             String?
   externalReference String       @unique
   asaasPaymentId   String?       @unique
   asaasCustomerId  String?
