@@ -19,3 +19,4 @@ uploads/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+session.md
