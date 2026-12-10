@@ -10,6 +10,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+COPY apps/api/prisma ./apps/api/prisma/
 RUN pnpm install --frozen-lockfile
 
 COPY . .
