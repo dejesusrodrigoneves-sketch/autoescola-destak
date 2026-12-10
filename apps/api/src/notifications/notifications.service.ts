@@ -327,9 +327,9 @@ export class NotificationsService {
       const body = this.renderTemplate(template, {
         nome: charge.buyerName,
         plano: charge.description ?? "Plano",
-        valor: `R$ ${(charge.amountCents / 100).toFixed(2).replace(".", ",")}`,
+        valor: `R$ ${(charge.amountCents / 100).toFixed(2).replace(".", ",")}",
         forma: charge.installments > 1
-          ? `${charge.method === "CREDIT_CARD" ? "Cartão" : charge.method === "PIX" ? "Pix" : charge.method === "BOLETO" ? "Boleto" : charge.method} em ${charge.installments}x`
+          ? `${charge.method === "CREDIT_CARD" ? "Cartão" : charge.method === "PIX" ? "Pix" : charge.method === "BOLETO" ? "Boleto" : charge.method} em ${charge.installments}x"
           : charge.method,
         telefone: formatPhoneDisplay(normalizePhoneBR(charge.buyerPhone) ?? charge.buyerPhone.replace(/\D/g, "")),
         cpf: formatCPF(charge.buyerCpf),
@@ -367,3 +367,4 @@ export class NotificationsService {
       throw error;
     }
   }
+}
