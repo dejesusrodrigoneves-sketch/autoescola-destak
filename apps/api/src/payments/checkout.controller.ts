@@ -46,46 +46,39 @@ class CheckoutDto {
   @IsIn(["PIX", "BOLETO", "CREDIT_CARD"], { message: "Forma de pagamento inválida" })
   method!: "PIX" | "BOLETO" | "CREDIT_CARD";
 
-  /** Data de nascimento (LGPD: dado necessario para o contato da autoescola). */
-  @IsOptional()
+  /** Data de nascimento (obrigatório: alimenta o cadastro do aluno no pagamento). */
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "Nascimento deve estar no formato AAAA-MM-DD" })
-  birthDate?: string;
+  birthDate!: string;
 
-  @IsOptional()
   @IsString()
-  @Length(1, 120, { message: "Endereço inválido" })
-  address?: string;
+  @Length(1, 120, { message: "Informe o endereço (rua)" })
+  address!: string;
 
-  @IsOptional()
   @IsString()
-  @Length(1, 20, { message: "Número do endereço inválido" })
-  addressNumber?: string;
+  @Length(1, 20, { message: "Informe o número do endereço" })
+  addressNumber!: string;
 
   @IsOptional()
   @IsString()
   @Length(1, 60, { message: "Complemento inválido" })
   complement?: string;
 
-  @IsOptional()
   @IsString()
-  @Length(1, 60, { message: "Bairro inválido" })
-  province?: string;
+  @Length(1, 60, { message: "Informe o bairro" })
+  province!: string;
 
-  @IsOptional()
-  @Matches(/^\d{5}-?\d{3}$/, { message: "CEP inválido" })
-  postalCode?: string;
+  @Matches(/^\d{5}-?\d{3}$/, { message: "CEP inválido (8 dígitos)" })
+  postalCode!: string;
 
-  @IsOptional()
   @IsString()
-  @Length(1, 60, { message: "Cidade inválida" })
-  city?: string;
+  @Length(1, 60, { message: "Informe a cidade" })
+  city!: string;
 
-  @IsOptional()
   @IsIn(
     ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"],
     { message: "UF inválida" },
   )
-  state?: string;
+  state!: string;
 
   @IsOptional()
   @IsInt()
@@ -99,6 +92,13 @@ class CheckoutDto {
    */
   @IsBoolean({ message: "É preciso aceitar os termos e a política de privacidade" })
   consentTerms!: boolean;
+
+  /**
+   * Aceite obrigatorio de receber confirmacoes e avisos por WhatsApp (LGPD art. 8º).
+   * Sem isso, o pagamento nao gera link de acesso nem aviso ao aluno.
+   */
+  @IsBoolean({ message: "É preciso aceitar receber confirmações e avisos por WhatsApp" })
+  consentWhatsapp!: boolean;
 }
 
 @Controller("public")
@@ -128,6 +128,7 @@ export class CheckoutController {
       state: dto.state,
       installments: dto.installments,
       consentTerms: dto.consentTerms,
+      consentWhatsapp: dto.consentWhatsapp,
       ip: request.ip ?? null,
     });
   }

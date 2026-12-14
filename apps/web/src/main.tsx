@@ -1,12 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import "@fontsource/antonio/400.css";
-import "@fontsource/antonio/500.css";
-import "@fontsource/antonio/700.css";
 import "@fontsource/inter/400.css";
-import "@fontsource/inter/600.css";
+import "@fontsource/inter/500.css";
 import "./styles/theme.css";
+import { initTheme } from "./lib/theme";
 import { AppRoutes } from "./App";
 import { applyContent, type LandingContentPayload } from "./content/landing";
 import { prerenderedRoutes } from "./content/routes";
@@ -17,6 +15,9 @@ declare global {
     __DESTAK_CONTENT__?: LandingContentPayload;
   }
 }
+
+// Tema antes do primeiro render: evita flash light→dark na hidratacao.
+initTheme();
 
 // Precisa acontecer antes do primeiro render, para os componentes ja lerem o
 // conteudo publicado (e o HTML hidratar sem divergencia).

@@ -132,6 +132,15 @@ export class AdminStudentsService {
           cpf,
           phone: dto.phone.replace(/\D/g, ""),
           notes: dto.notes ?? null,
+          consentWhatsapp: dto.consentWhatsapp === true,
+          consentWhatsappAt: dto.consentWhatsapp === true ? new Date() : null,
+          address: dto.address?.trim() || null,
+          addressNumber: dto.addressNumber?.trim() || null,
+          addressComplement: dto.addressComplement?.trim() || null,
+          province: dto.province?.trim() || null,
+          postalCode: dto.postalCode?.replace(/\D/g, "") || null,
+          city: dto.city?.trim() || null,
+          state: dto.state?.trim().toUpperCase() || null,
         },
       });
 
@@ -216,7 +225,14 @@ export class AdminStudentsService {
         dto.birthDate !== undefined ||
         dto.guardianName !== undefined ||
         dto.guardianCpf !== undefined ||
-        dto.guardianConsent !== undefined
+        dto.guardianConsent !== undefined ||
+        dto.address !== undefined ||
+        dto.addressNumber !== undefined ||
+        dto.addressComplement !== undefined ||
+        dto.province !== undefined ||
+        dto.postalCode !== undefined ||
+        dto.city !== undefined ||
+        dto.state !== undefined
       ) {
         await tx.student.update({
           where: { id },
@@ -235,6 +251,13 @@ export class AdminStudentsService {
             ...(dto.guardianName !== undefined ? { guardianName: dto.guardianName } : {}),
             ...(dto.guardianCpf !== undefined ? { guardianCpf: dto.guardianCpf.replace(/\D/g, "") || null } : {}),
             ...(dto.guardianConsent === true ? { guardianConsentAt: new Date() } : {}),
+            ...(dto.address !== undefined ? { address: dto.address?.trim() || null } : {}),
+            ...(dto.addressNumber !== undefined ? { addressNumber: dto.addressNumber?.trim() || null } : {}),
+            ...(dto.addressComplement !== undefined ? { addressComplement: dto.addressComplement?.trim() || null } : {}),
+            ...(dto.province !== undefined ? { province: dto.province?.trim() || null } : {}),
+            ...(dto.postalCode !== undefined ? { postalCode: dto.postalCode?.replace(/\D/g, "") || null } : {}),
+            ...(dto.city !== undefined ? { city: dto.city?.trim() || null } : {}),
+            ...(dto.state !== undefined ? { state: dto.state?.trim().toUpperCase() || null } : {}),
           },
         });
       }

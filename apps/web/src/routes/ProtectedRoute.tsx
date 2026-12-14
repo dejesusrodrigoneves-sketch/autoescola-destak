@@ -14,7 +14,7 @@ export function ProtectedRoute({ roles, children }: ProtectedRouteProps) {
   if (loading) {
     return (
       <div className="mx-auto max-w-[820px] px-5 py-24">
-        <p className="text-sm opacity-70">Carregando sua sessão…</p>
+        <p className="text-sm text-driftwood">Carregando sua sessão…</p>
       </div>
     );
   }

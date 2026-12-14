@@ -92,10 +92,10 @@ function BlockEditor({ block, onSaved }: { block: ContentBlock; onSaved: () => v
   }
 
   return (
-    <article className="flex flex-col gap-2 rounded-[6px] bg-spice p-5">
+    <article className="flex flex-col gap-2 rounded-[4px] border border-stone bg-bone p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <code className="text-[11px] opacity-75">{block.key}</code>
-        <span className="text-[10px] uppercase tracking-[0.1em] opacity-60">
+        <code className="text-[11px] text-mist">{block.key}</code>
+        <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
           {block.required ? "obrigatório · " : ""}
           {remaining} restantes
         </span>
@@ -106,7 +106,7 @@ function BlockEditor({ block, onSaved }: { block: ContentBlock; onSaved: () => v
         onChange={(event) => setValue(event.target.value)}
         rows={value.length > 120 ? 4 : 2}
         aria-label={`Texto do bloco ${block.key}`}
-        className="w-full resize-y rounded-[10px] border border-cardamom bg-transparent px-4 py-3 text-sm leading-relaxed outline-none focus:border-gold"
+        className="w-full resize-y rounded-[4px] border border-stone bg-parchment px-3 py-2.5 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
       />
 
       {isMedia ? (
@@ -116,9 +116,9 @@ function BlockEditor({ block, onSaved }: { block: ContentBlock; onSaved: () => v
             accept="image/jpeg,image/png,image/webp,video/mp4"
             onChange={(event) => void uploadFile(event.target.files?.[0])}
             disabled={uploading}
-            className="text-[11px] file:mr-2 file:rounded-full file:border file:border-gold file:bg-transparent file:px-3 file:py-1 file:text-[10px] file:uppercase file:text-gold"
+            className="text-[11px] text-driftwood file:mr-2 file:rounded-[4px] file:border file:border-stone file:bg-linen file:px-3 file:py-1 file:font-mono file:text-[10px] file:uppercase file:text-ink"
           />
-          <span className="opacity-60">
+          <span className="text-mist">
             {uploading ? "Enviando e comprimindo…" : "ou envie o arquivo (comprime antes de salvar)"}
           </span>
         </label>
@@ -129,16 +129,16 @@ function BlockEditor({ block, onSaved }: { block: ContentBlock; onSaved: () => v
           type="button"
           onClick={() => void save()}
           disabled={saving || !changed || remaining < 0}
-          className="rounded-full bg-gold px-4 py-1.5 font-display text-[11px] uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-40"
+          className="rounded-[4px] border border-ink bg-ink px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-40"
         >
           {saving ? "Salvando…" : "Publicar"}
         </button>
 
         {remaining < 0 ? (
-          <span className="text-[11px] text-[#ff9db8]">Passou do limite</span>
+          <span className="text-[11px] text-crimson">Passou do limite</span>
         ) : null}
 
-        {feedback ? <span className="text-[11px] opacity-80">{feedback}</span> : null}
+        {feedback ? <span className="text-[11px] text-driftwood">{feedback}</span> : null}
       </div>
     </article>
   );
@@ -175,22 +175,22 @@ export function AdminContent() {
       subtitle="Texto puro, sem HTML. O que você publica aqui entra na landing e no site no próximo build."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       {blocks === null ? (
-        <p className="text-sm opacity-70">Carregando blocos…</p>
+        <p className="text-sm text-driftwood">Carregando blocos…</p>
       ) : blocks.length === 0 ? (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-driftwood">
           Nenhum bloco no banco. Rode <code>pnpm --filter @destak/api seed</code> para criar os
           blocos padrão.
         </p>
       ) : (
         Object.entries(grouped).map(([section, list]) => (
           <section key={section} className="flex flex-col gap-3">
-            <h2 className="font-display text-xl uppercase opacity-90">
+            <h2 className="font-display text-lg font-medium tracking-[-0.01em]">
               {sectionLabel[section] ?? section}
             </h2>
             <div className="grid gap-3 lg:grid-cols-2">

@@ -2,6 +2,8 @@ import { BadRequestException, ConflictException } from "@nestjs/common";
 import { AdminChargesService } from "./charges.service";
 import type { PrismaService } from "../../prisma/prisma.service";
 import type { AuditService } from "../audit.service";
+import type { NotificationsService } from "../../notifications/notifications.service";
+import type { PaymentProvisioningService } from "../../payments/payment-provisioning.service";
 
 const mockRefundPayment = jest.fn();
 
@@ -16,12 +18,32 @@ jest.mock("../../payments/asaas.client", () => ({
 
 const audit = { record: jest.fn(async () => undefined) } as unknown as AuditService;
 
+const notificationsStub = {
+  enqueuePaymentConfirmed: jest.fn(async () => undefined),
+  processPending: jest.fn(async () => 0),
+} as unknown as NotificationsService;
+
+const provisioningStub = {
+  ensureChargeStudent: jest.fn(async () => ({
+    id: "student-1",
+    userId: "user-1",
+    phone: "5521999998888",
+    consentWhatsapp: true,
+  })),
+  issueFirstAccessToken: jest.fn(async () => "http://localhost:5173/primeiro-acesso?token=xyz"),
+} as unknown as PaymentProvisioningService;
+
 function daysAgo(days: number): Date {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
 function makeService(db: Record<string, unknown>) {
-  return new AdminChargesService({ db } as unknown as PrismaService, audit);
+  return new AdminChargesService(
+    { db } as unknown as PrismaService,
+    audit,
+    notificationsStub,
+    provisioningStub,
+  );
 }
 
 function paidCharge(days: number) {
@@ -63,12 +85,50 @@ describe("AdminChargesService.cancel", () => {
 });
 
 describe("AdminChargesService.markPaid", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it("recusa baixa em cobrança já paga", async () => {
     const service = makeService(baseDb({ id: "charge-1", status: "PAID" }));
 
     await expect(
       service.markPaid("charge-1", undefined, "user-1", null),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it("baixa na mesma transação: provisiona aluno, emite link e enfileira os dois avisos", async () => {
+    const full = { ...paidCharge(0), status: "PENDING", kind: "PLAN", studentId: null };
+    const txChargeUpdate = jest.fn(async () => ({ id: "charge-1", status: "PAID", paidAt: new Date() }));
+    const tx = {
+      charge: {
+        findUnique: jest.fn(async () => full),
+        update: txChargeUpdate,
+      },
+    };
+    const db = baseDb({ id: "charge-1", status: "PENDING" }, {
+      $transaction: jest.fn(async (fn: (t: unknown) => Promise<unknown>) => fn(tx)),
+    });
+    const service = makeService(db);
+
+    const result = await service.markPaid("charge-1", "balcão", "user-1", "127.0.0.1");
+
+    expect(result.status).toBe("PAID");
+    expect(provisioningStub.ensureChargeStudent).toHaveBeenCalledWith(tx, expect.objectContaining({ id: "charge-1" }));
+    expect(provisioningStub.issueFirstAccessToken).toHaveBeenCalledWith(tx, "user-1");
+    expect(notificationsStub.enqueuePaymentConfirmed).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "charge-1", paidAt: expect.any(Date) }),
+      tx,
+      expect.objectContaining({
+        accessUrl: expect.stringContaining("/primeiro-acesso?token="),
+        student: expect.objectContaining({ id: "student-1" }),
+      }),
+    );
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "CHARGE_MARKED_PAID", entityId: "charge-1" }),
+    );
+    // flush best-effort não bloqueia: chamado mas não await dentro do retorno
+    expect(notificationsStub.processPending).toHaveBeenCalled();
   });
 });
 

@@ -19,17 +19,19 @@ export type CheckoutInput = {
   phone: string;
   email: string | undefined;
   method: "PIX" | "BOLETO" | "CREDIT_CARD";
-  /** yyyy-MM-dd (opcional). */
-  birthDate?: string | undefined;
-  address?: string | undefined;
-  addressNumber?: string | undefined;
+  /** yyyy-MM-dd — obrigatório (dono: todos os dados são obrigatórios no cadastro). */
+  birthDate: string;
+  address: string;
+  addressNumber: string;
   complement?: string | undefined;
-  province?: string | undefined;
-  postalCode?: string | undefined;
-  city?: string | undefined;
-  state?: string | undefined;
+  province: string;
+  postalCode: string;
+  city: string;
+  state: string;
   installments: number | undefined;
   consentTerms: boolean;
+  /** Aceite de receber confirmações/avisos por WhatsApp (LGPD art. 8º). Obrigatório. */
+  consentWhatsapp: boolean;
   ip: string | null;
 };
 
@@ -56,6 +58,7 @@ type StoredCharge = {
   buyerPostalCode: string | null;
   buyerCity: string | null;
   buyerState: string | null;
+  consentWhatsapp: boolean | null;
   asaasCustomerId: string | null;
   asaasPaymentId: string | null;
   invoiceUrl: string | null;
@@ -102,7 +105,8 @@ function sameCheckout(input: CheckoutInput, charge: StoredCharge): boolean {
     (charge.buyerProvince ?? null) === (input.province?.trim() || null) &&
     (charge.buyerPostalCode ?? null) === (input.postalCode?.replace(/\D/g, "") || null) &&
     (charge.buyerCity ?? null) === (input.city?.trim() || null) &&
-    (charge.buyerState ?? null) === (input.state?.trim().toUpperCase() || null)
+    (charge.buyerState ?? null) === (input.state?.trim().toUpperCase() || null) &&
+    (charge.consentWhatsapp ?? null) === input.consentWhatsapp
   );
 }
 
@@ -176,6 +180,39 @@ export class CheckoutService {
       throw new BadRequestException("É preciso aceitar os termos de uso e a política de privacidade");
     }
 
+    if (!input.consentWhatsapp) {
+      throw new BadRequestException(
+        "É preciso aceitar receber confirmações e avisos da autoescola por WhatsApp",
+      );
+    }
+
+    // Dados do cadastro são obrigatórios (decisão do dono): nascimento, CEP e
+    // endereço completo alimentam o Student criado no pagamento.
+    for (const [field, label] of [
+      ["birthDate", "data de nascimento"],
+      ["postalCode", "CEP"],
+      ["address", "endereço (rua)"],
+      ["addressNumber", "número do endereço"],
+      ["province", "bairro"],
+      ["city", "cidade"],
+      ["state", "UF"],
+    ] as const) {
+      const value = input[field];
+      if (!value || !value.trim()) {
+        throw new BadRequestException(`Informe a ${label}`);
+      }
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.birthDate) || Number.isNaN(new Date(input.birthDate).getTime())) {
+      throw new BadRequestException("Data de nascimento inválida (use AAAA-MM-DD)");
+    }
+    if (!/^\d{5}-?\d{3}$/.test(input.postalCode)) {
+      throw new BadRequestException("CEP inválido (8 dígitos)");
+    }
+    if (!/^[A-Z]{2}$/.test(input.state.trim().toUpperCase())) {
+      throw new BadRequestException("UF inválida");
+    }
+
     const installments = input.installments ?? 1;
     if (!Number.isInteger(installments) || installments < 1) {
       throw new BadRequestException("Número de parcelas inválido");
@@ -233,6 +270,8 @@ export class CheckoutService {
             termsVersion: TERMS_VERSION,
             termsAcceptedAt: new Date(),
             termsAcceptedIp: input.ip,
+            consentWhatsapp: input.consentWhatsapp,
+            consentWhatsappAt: input.consentWhatsapp ? new Date() : null,
           },
         })) as StoredCharge;
       } catch (error) {

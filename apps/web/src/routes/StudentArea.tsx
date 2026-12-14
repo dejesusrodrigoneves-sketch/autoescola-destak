@@ -121,29 +121,29 @@ export function StudentArea() {
       subtitle="Suas aulas e o seu progresso. A análise do instrutor aparece depois de cada aula realizada."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       {summary === null ? (
-        <p className="text-sm opacity-70">Carregando…</p>
+        <p className="text-sm text-driftwood">Carregando…</p>
       ) : summary.enrollment === null ? (
-        <div className="rounded-[6px] bg-spice p-6">
-          <p className="font-display text-xl uppercase">Matrícula não liberada</p>
-          <p className="mt-2 max-w-[52ch] text-sm leading-relaxed opacity-80">
+        <div className="rounded-[4px] border border-stone bg-bone p-6 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
+          <p className="font-display text-lg font-medium tracking-[-0.01em]">Matrícula não liberada</p>
+          <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-driftwood">
             Assim que a autoescola concluir sua matrícula, suas aulas aparecem aqui.
           </p>
         </div>
       ) : (
         <>
           {/* Barra de progresso no topo */}
-          <div className="rounded-[6px] bg-spice p-5 mb-6">
+          <div className="rounded-[4px] border border-stone bg-bone p-5 mb-6">
             <div className="flex items-center justify-between gap-3 mb-2">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Seu progresso
               </p>
-              <p className="text-[11px] opacity-65">
+              <p className="text-[11px] text-mist">
                 {summary.counts.done} de {summary.counts.contracted} aulas realizadas
                 {summary.counts.scheduled > 0
                   ? ` · ${summary.counts.scheduled} agendada(s)`
@@ -151,9 +151,9 @@ export function StudentArea() {
                 {summary.counts.absent > 0 ? ` · {summary.counts.absent} falta(s)` : ""}
               </p>
             </div>
-            <div className="h-3 w-full rounded-full bg-clove overflow-hidden">
+            <div className="h-3 w-full overflow-hidden rounded-[4px] border border-stone bg-linen">
               <div
-                className="h-full rounded-full bg-gold transition-all duration-500"
+                className="h-full bg-forest transition-all duration-500"
                 style={{
                   width: `${summary.counts.contracted > 0
                     ? Math.min(100, Math.round((summary.counts.done / summary.counts.contracted) * 100))
@@ -164,46 +164,46 @@ export function StudentArea() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-[6px] bg-spice p-5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Próxima aula</p>
-              <p className="mt-2 font-display text-lg leading-tight">
+            <div className="rounded-[4px] border border-stone bg-bone p-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Próxima aula</p>
+              <p className="mt-2 font-display text-base font-medium leading-snug tracking-[-0.01em]">
                 {summary.nextLesson ? formatWhen(summary.nextLesson.scheduledAt) : "Nenhuma agendada"}
               </p>
               {summary.nextLesson ? (
-                <p className="mt-1 text-[12px] opacity-70">
+                <p className="mt-1 text-[12px] text-mist">
                   com {summary.nextLesson.instructor.name}
                 </p>
               ) : null}
             </div>
 
-            <div className="rounded-[6px] bg-spice p-5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Plano</p>
-              <p className="mt-2 font-display text-lg leading-tight">
+            <div className="rounded-[4px] border border-stone bg-bone p-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Plano</p>
+              <p className="mt-2 font-display text-base font-medium leading-snug tracking-[-0.01em]">
                 {summary.enrollment.plan.name}
               </p>
-              <p className="mt-1 text-[12px] opacity-70">
+              <p className="mt-1 text-[12px] text-mist">
                 {summary.enrollment.plan.category}
               </p>
             </div>
 
-            <div className="rounded-[6px] bg-spice p-5">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Aulas</p>
-              <p className="mt-2 font-display text-lg leading-tight">
+            <div className="rounded-[4px] border border-stone bg-bone p-5">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Aulas</p>
+              <p className="mt-2 font-display text-base font-medium leading-snug tracking-[-0.01em]">
                 {summary.counts.done} de {summary.counts.contracted}
               </p>
-              <p className="mt-1 text-[12px] opacity-70">
+              <p className="mt-1 text-[12px] text-mist">
                 {summary.counts.scheduled} agendadas · {summary.counts.absent} faltas
               </p>
             </div>
           </div>
 
           <section className="flex flex-col gap-3">
-            <h2 className="font-display text-2xl uppercase">Meus pagamentos</h2>
+            <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Meus pagamentos</h2>
 
             {charges === null ? (
-              <p className="text-sm opacity-70">Carregando pagamentos…</p>
+              <p className="text-sm text-driftwood">Carregando pagamentos…</p>
             ) : charges.length === 0 ? (
-              <p className="text-sm opacity-70">Nenhuma cobrança registrada.</p>
+              <p className="text-sm text-driftwood">Nenhuma cobrança registrada.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 {charges.map((charge) => {
@@ -212,14 +212,14 @@ export function StudentArea() {
                   return (
                     <article
                       key={charge.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] bg-spice p-4 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-stone bg-bone p-4 text-sm"
                     >
                       <div>
-                        <p className="font-display text-base uppercase">
+                        <p className="font-display text-base font-medium tracking-[-0.01em]">
                           {formatMoney(charge.amountCents)}
                           {charge.installments > 1 ? ` · ${charge.installments}x` : ""}
                         </p>
-                        <p className="mt-1 text-[12px] opacity-70">
+                        <p className="mt-1 text-[12px] text-mist">
                           {charge.description ?? "Cobrança"} ·{" "}
                           {open
                             ? `vence em ${formatDay(charge.dueDate)}`
@@ -228,14 +228,14 @@ export function StudentArea() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85">
+                        <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                           {chargeStatusLabel[charge.status] ?? charge.status}
                         </span>
 
                         {open ? (
                           <a
                             href={`/pagamento/${charge.publicToken}`}
-                            className="rounded-full bg-gold px-4 py-1.5 font-display text-[10px] uppercase tracking-[0.1em] text-clove"
+                            className="rounded-[4px] border border-ink bg-ink px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood"
                           >
                             Pagar
                           </a>
@@ -249,49 +249,49 @@ export function StudentArea() {
           </section>
 
           <section className="flex flex-col gap-3">
-            <h2 className="font-display text-2xl uppercase">Minhas aulas</h2>
+            <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Minhas aulas</h2>
 
             {lessons === null ? (
-              <p className="text-sm opacity-70">Carregando aulas…</p>
+              <p className="text-sm text-driftwood">Carregando aulas…</p>
             ) : lessons.length === 0 ? (
-              <p className="text-sm opacity-70">
+              <p className="text-sm text-driftwood">
                 Nenhuma aula registrada ainda. A autoescola agenda para você.
               </p>
             ) : (
               <div className="flex flex-col gap-2">
                 {lessons.map((lesson) => (
-                  <article key={lesson.id} className="rounded-[6px] bg-spice p-4 text-sm">
+                  <article key={lesson.id} className="rounded-[4px] border border-stone bg-bone p-4 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-base uppercase">
+                      <span className="font-display text-sm font-medium tracking-[-0.01em]">
                         {formatWhen(lesson.scheduledAt)}
                       </span>
-                      <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85">
+                      <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                         {statusLabel[lesson.status] ?? lesson.status}
                       </span>
                     </div>
 
-                    <p className="mt-1 text-[12px] opacity-70">
+                    <p className="mt-1 text-[12px] text-mist">
                       {lesson.durationMin} min · {lesson.instructorName}
                     </p>
 
                     {lesson.cancelReason ? (
-                      <p className="mt-2 text-[12px] opacity-80">
+                      <p className="mt-2 text-[12px] text-driftwood">
                         Motivo do cancelamento: {lesson.cancelReason}
                       </p>
                     ) : null}
 
                     {lesson.report ? (
-                      <div className="mt-3 border-t border-dotted border-gold/25 pt-3">
-                        <p className="text-[10px] uppercase tracking-[0.12em] opacity-65">
+                      <div className="mt-3 border-t border-stone pt-3">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                           Relatório do instrutor
                           {lesson.report.performance
                             ? ` · ${performanceLabel[lesson.report.performance] ?? ""}`
                             : ""}
                         </p>
                         {lesson.report.content ? (
-                          <p className="mt-1 leading-relaxed opacity-90">{lesson.report.content}</p>
+                          <p className="mt-1 leading-relaxed text-driftwood">{lesson.report.content}</p>
                         ) : (
-                          <p className="mt-1 text-[12px] opacity-70">
+                          <p className="mt-1 text-[12px] text-mist">
                             Aula registrada sem observações.
                           </p>
                         )}

@@ -8,9 +8,9 @@ function MediaBlock({ item }: { item: { imageUrl?: string; imageAlt?: string; me
       <div
         role="img"
         aria-label={item.imageAlt || "Imagem indisponível"}
-        className="grid aspect-[4/3] place-items-center rounded-[6px] border border-dashed border-cardamom bg-gradient-to-br from-saffron to-clove text-center"
+        className="grid aspect-[4/3] place-items-center rounded-[4px] border border-dashed border-stone bg-linen text-center"
       >
-        <span className="px-6 text-[11px] uppercase tracking-[0.14em] opacity-80">
+        <span className="px-6 font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
           {item.imageAlt || "Foto do aluno"}
         </span>
       </div>
@@ -19,7 +19,7 @@ function MediaBlock({ item }: { item: { imageUrl?: string; imageAlt?: string; me
 
   if (item.media === "video") {
     return (
-      <div className="relative overflow-hidden rounded-[6px] bg-clove">
+      <div className="relative overflow-hidden rounded-[4px] bg-ink">
         <video
           src={item.imageUrl}
           controls
@@ -28,7 +28,7 @@ function MediaBlock({ item }: { item: { imageUrl?: string; imageAlt?: string; me
           aria-label={item.imageAlt || "Vídeo do aluno"}
           className="aspect-[4/3] w-full object-cover"
         />
-        <span className="absolute bottom-3 left-3 rounded-full bg-clove/80 px-3 py-1 text-[10px] uppercase tracking-[0.14em]">
+        <span className="absolute bottom-3 left-3 rounded-[4px] bg-parchment/90 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.004em] text-ink">
           ▶ vídeo
         </span>
       </div>
@@ -42,7 +42,7 @@ function MediaBlock({ item }: { item: { imageUrl?: string; imageAlt?: string; me
       width={400}
       height={300}
       loading="lazy"
-      className="aspect-[4/3] w-full rounded-[6px] object-cover"
+      className="aspect-[4/3] w-full rounded-[4px] object-cover"
     />
   );
 }
@@ -56,7 +56,7 @@ export function SocialProof() {
 
   return (
     <section id="prova-social" className="px-5 py-20">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
+      <div className="mx-auto flex max-w-[1300px] flex-col gap-12">
         <SectionHeading
           eyebrow="Prova social"
           title={headings.social}
@@ -73,11 +73,11 @@ export function SocialProof() {
                 </div>
                 <div className="flex flex-col gap-3 p-5">
                   {item.quote ? (
-                    <blockquote className="font-display text-xl leading-tight">
+                    <blockquote className="font-serif text-lg leading-snug text-ink">
                       “{item.quote}”
                     </blockquote>
                   ) : null}
-                  <p className="mt-auto text-[12px] opacity-75">
+                  <p className="mt-auto font-mono text-[12px] text-ash">
                     {item.author}
                     {item.category ? ` · Cat. ${item.category}` : ""}
                   </p>
@@ -94,7 +94,7 @@ export function SocialProof() {
               <div key={item.id} className="flex flex-col gap-3">
                 <MediaBlock item={item} />
                 {item.caption ? (
-                  <p className="px-1 text-[12px] opacity-70">{item.caption}</p>
+                  <p className="px-1 text-[12px] text-mist">{item.caption}</p>
                 ) : null}
               </div>
             ))}

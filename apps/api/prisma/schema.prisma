@@ -224,6 +224,9 @@ model Charge {
   termsVersion     String?
   termsAcceptedAt  DateTime?
   termsAcceptedIp  String?
+  /** Prova do aceite de receber avisos por WhatsApp no checkout (LGPD art. 8º). */
+  consentWhatsapp       Boolean?
+  consentWhatsappAt     DateTime?
   /** Idempotencia do checkout publico e estado da integracao, separado do status financeiro. */
   idempotencyKey  String?       @unique
   gatewayState    String        @default("NOT_STARTED")
@@ -403,6 +406,14 @@ model Student {
   /** Quando o cadastro foi excluido/anonimizado (LGPD). Nulo = ativo. */
   deletedAt DateTime?
   notes     String?
+  /** Endereço coletado no checkout/matrícula (LGPD: minimização — usado no aviso e contato). */
+  address           String?
+  addressNumber     String?
+  addressComplement String?
+  province          String?
+  city              String?
+  state             String?
+  postalCode        String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

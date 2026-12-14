@@ -116,38 +116,38 @@ function ConnectionCard() {
   const open = status?.state === "open";
 
   return (
-    <section className="flex flex-col gap-3 rounded-[6px] bg-spice p-5">
+    <section className="flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+        <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
           Conexão do WhatsApp (Evolution API)
         </span>
         {status === null ? (
-          <span className="opacity-70 text-sm">carregando…</span>
+          <span className="text-sm text-driftwood">carregando…</span>
         ) : status.simulated ? (
-          <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em]">
+          <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
             simulado (sem EVOLUTION_* no ambiente)
           </span>
         ) : open ? (
-          <span className="rounded-full bg-gold px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-clove">
+          <span className="inline-flex items-center rounded-[4px] bg-forest px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment">
             conectado
           </span>
         ) : status.exists ? (
-          <span className="rounded-full border border-chili px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-[#ffb3c9]">
+          <span className="inline-flex items-center rounded-[4px] border border-crimson/40 bg-crimson/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-crimson">
             {status.state ?? "desconectado"}
           </span>
         ) : (
-          <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-80">
+          <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
             sem instância
           </span>
         )}
-        <span className="text-[11px] opacity-65">instância: {status?.instanceName ?? "—"}</span>
+        <span className="text-[11px] text-mist">instância: {status?.instanceName ?? "—"}</span>
 
         {status?.exists && !open ? (
           <button
             type="button"
             disabled={busy}
             onClick={() => void reconnect()}
-            className="ml-auto rounded-full border border-gold px-4 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-gold/10 disabled:opacity-50"
+            className="ml-auto rounded-[4px] border border-stone px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink disabled:opacity-50"
           >
             Refazer conexão
           </button>
@@ -155,31 +155,31 @@ function ConnectionCard() {
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs text-[#ff9db8]">
+        <p role="alert" className="text-xs text-crimson">
           {error}
         </p>
       ) : null}
 
       {/* Sem instancia: formulario de criacao (instancia unica — so aparece uma vez) */}
       {status?.exists === false ? (
-        <div className="flex flex-col gap-3 border-t border-dotted border-gold/25 pt-3">
-          <p className="text-[12px] opacity-75">
+        <div className="flex flex-col gap-3 border-t border-stone pt-3">
+          <p className="text-[12px] text-driftwood">
             Crie a instância do WhatsApp da escola. Depois de criada, aqui só aparece o QR e o
             estado — não dá para criar outra.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Nome da instância
               </span>
               <input
                 value={instanceName}
                 onChange={(event) => setInstanceName(event.target.value)}
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Número do WhatsApp (o 55 entra sozinho)
               </span>
               <input
@@ -187,7 +187,7 @@ function ConnectionCard() {
                 onChange={(event) => setPhone(event.target.value)}
                 inputMode="tel"
                 placeholder="(11) 91234-5678"
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
           </div>
@@ -196,7 +196,7 @@ function ConnectionCard() {
               type="button"
               disabled={busy || !instanceName.trim()}
               onClick={() => void createInstance()}
-              className="rounded-full bg-gold px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-60"
+              className="rounded-[4px] border border-ink bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
             >
               {busy ? "Criando…" : "Criar instância e gerar QR"}
             </button>
@@ -206,8 +206,8 @@ function ConnectionCard() {
 
       {/* QR para leitura no WhatsApp */}
       {status?.exists && !open && qr?.base64 ? (
-        <div className="flex flex-col items-center gap-2 border-t border-dotted border-gold/25 pt-3">
-          <p className="text-[11px] uppercase tracking-[0.12em] opacity-70">
+        <div className="flex flex-col items-center gap-2 border-t border-stone pt-3">
+          <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
             Leia com o WhatsApp: Aparelhos conectados → Vincular aparelho
           </p>
           <img
@@ -215,10 +215,10 @@ function ConnectionCard() {
             alt="QR Code para conectar o WhatsApp"
             width={220}
             height={220}
-            className="rounded-[6px] bg-white p-2"
+            className="rounded-[4px] bg-white p-2"
           />
           {qr.pairingCode ? (
-            <p className="text-[12px] opacity-80">
+            <p className="text-[12px] text-driftwood">
               ou use o código de pareamento: <b className="tracking-[0.2em]">{qr.pairingCode}</b>
             </p>
           ) : null}
@@ -284,7 +284,7 @@ export function AdminNotifications() {
       subtitle="Conexão do WhatsApp da escola e avisos automáticos. Visível somente para o administrador. O número e os textos são editáveis em Site → Contato e WhatsApp."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
@@ -292,11 +292,11 @@ export function AdminNotifications() {
       {/* Conexao do WhatsApp: criar instancia (unica), QR e estado */}
       <ConnectionCard />
 
-      <section className="flex flex-wrap items-center gap-3 rounded-[6px] bg-spice p-5 text-sm">
-        <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+      <section className="flex flex-wrap items-center gap-3 rounded-[4px] border border-stone bg-bone p-5 text-sm">
+        <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
           Fila de envios
         </span>
-        <span className="text-[11px] opacity-65">
+        <span className="text-[11px] text-mist">
           {status === null ? "…" : status.simulated ? "modo simulado" : status.state === "open" ? "conectado" : "desconectado"}
         </span>
 
@@ -304,44 +304,44 @@ export function AdminNotifications() {
           type="button"
           disabled={busy}
           onClick={() => void flush()}
-          className="ml-auto rounded-full border border-gold px-4 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-gold/10 disabled:opacity-50"
+          className="ml-auto rounded-[4px] border border-stone px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink disabled:opacity-50"
         >
           Enviar fila agora
         </button>
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl uppercase">Envios</h2>
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Envios</h2>
 
         {items === null ? (
-          <p className="text-sm opacity-70">Carregando…</p>
+          <p className="text-sm text-driftwood">Carregando…</p>
         ) : items.length === 0 ? (
-          <p className="text-sm opacity-70">
+          <p className="text-sm text-driftwood">
             Nenhum envio ainda. Quando um pagamento for confirmado, aparece aqui.
           </p>
         ) : (
           items.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col gap-2 rounded-[6px] bg-spice p-4 text-sm"
+              className="flex flex-col gap-2 rounded-[4px] border border-stone bg-bone p-4 text-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em]">
+                  <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                     {item.template}
                   </span>
-                  <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85">
+                  <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                     {statusLabel[item.status] ?? item.status}
                   </span>
                   {item.attempts > 0 ? (
-                    <span className="text-[11px] opacity-60">
+                    <span className="text-[11px] text-mist">
                       tentativas: {item.attempts}
                     </span>
                   ) : null}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] opacity-60">
+                  <span className="text-[11px] text-mist">
                     {new Date(item.createdAt).toLocaleString("pt-BR")}
                   </span>
                   {(item.status === "FAILED" || item.status === "SKIPPED") ? (
@@ -349,7 +349,7 @@ export function AdminNotifications() {
                       type="button"
                       disabled={busy}
                       onClick={() => void retry(item.id)}
-                      className="rounded-full border border-gold px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-gold/10 disabled:opacity-50"
+                      className="rounded-[4px] border border-stone px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink disabled:opacity-50"
                     >
                       Reenviar
                     </button>
@@ -357,19 +357,19 @@ export function AdminNotifications() {
                 </div>
               </div>
 
-              <p className="text-[12px] opacity-70">
+              <p className="text-[12px] text-driftwood">
                 para {item.destination || "—"}
                 {item.sentAt ? ` · enviada em ${new Date(item.sentAt).toLocaleString("pt-BR")}` : ""}
               </p>
 
               {item.body ? (
-                <p className="rounded-[6px] bg-clove p-3 text-[13px] leading-relaxed opacity-90">
+                <p className="rounded-[4px] border border-stone bg-parchment p-3 font-mono text-[13px] leading-relaxed text-ink">
                   {item.body}
                 </p>
               ) : null}
 
               {item.error ? (
-                <p role="alert" className="text-[12px] text-[#ff9db8]">
+                <p role="alert" className="text-[12px] text-crimson">
                   {item.error}
                 </p>
               ) : null}

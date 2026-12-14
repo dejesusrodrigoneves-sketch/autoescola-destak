@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { brand, contact, institution } from "@/content/landing";
-import { Pill } from "@/components/ui";
+import { ThemeToggle } from "@/components/ui";
 
 const navLinks = [
   { href: "#planos", label: "Planos" },
@@ -15,61 +16,79 @@ function Brand() {
       <img
         src={brand.logoUrl}
         alt={brand.alt}
-        width={44}
-        height={44}
-        className="h-11 w-auto object-contain"
+        width={32}
+        height={32}
+        className="h-8 w-auto object-contain"
       />
     );
   }
 
   return (
-    <span className="flex flex-col leading-none">
-      <span className="font-display text-2xl uppercase tracking-[0.16em]">Destak</span>
-      <span className="mt-1 text-[9px] uppercase tracking-[0.32em] opacity-70">Autoescola</span>
+    <span className="flex items-baseline gap-2">
+      <span className="font-display text-base font-medium tracking-[-0.01em]">Destak</span>
+      <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ash">Autoescola</span>
     </span>
   );
 }
 
 export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-dotted border-gold/40 bg-clove">
-      <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-5 py-4">
-        <a href="#topo" aria-label="Autoescola Destak, início">
+    <header
+      className={`sticky top-0 z-30 border-b transition-all duration-200 ${
+        scrolled
+          ? "border-stone bg-parchment/95 backdrop-blur-[20px]"
+          : "border-transparent bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-[52px] max-w-[1300px] items-center gap-6 px-5">
+        <a href="#topo" aria-label="Autoescola Destak, início" className="shrink-0">
           <Brand />
         </a>
 
-        <nav aria-label="Navegação principal" className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Navegação principal" className="mx-auto hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3 py-2 text-[13px] uppercase tracking-[0.08em] opacity-85 hover:bg-gold/10 hover:opacity-100"
+              className="text-sm font-medium text-ink opacity-60 transition-opacity hover:opacity-100"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
-          <Pill href="/entrar" className="hidden sm:inline-flex">
-            Área de login
-          </Pill>
-          <Pill href="/entrar" className="sm:hidden">
+        <div className="ml-auto flex shrink-0 items-center gap-3 lg:ml-0">
+          <ThemeToggle />
+          <a
+            href="/entrar"
+            className="inline-flex items-center justify-center rounded-[4px] border border-transparent px-3 py-1.5 text-[13px] font-medium text-ink opacity-70 transition-opacity hover:opacity-100"
+          >
             Entrar
-          </Pill>
-          <Pill href="#planos" variant="fill">
+          </a>
+          <a
+            href="#planos"
+            className="inline-flex items-center justify-center rounded-[4px] border border-ink bg-ink px-4 py-2 text-[13px] font-medium text-parchment transition-colors hover:border-driftwood hover:bg-driftwood"
+          >
             Quero minha CNH
-          </Pill>
+          </a>
         </div>
       </div>
 
-      <details className="border-t border-dotted border-gold/30 lg:hidden">
-        <summary className="cursor-pointer list-none px-5 py-3 text-[12px] uppercase tracking-[0.14em]">
+      <details className="border-t border-stone lg:hidden">
+        <summary className="cursor-pointer list-none px-5 py-3 font-mono text-xs uppercase tracking-[0.004em] text-ash">
           Menu
         </summary>
         <nav aria-label="Navegação principal (celular)" className="flex flex-col px-5 pb-4">
           {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="py-2 text-sm uppercase tracking-[0.08em]">
+            <a key={link.href} href={link.href} className="py-2 text-sm text-driftwood hover:text-ink">
               {link.label}
             </a>
           ))}
@@ -82,8 +101,8 @@ export function Header() {
 function ContactLine({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <p className="text-sm opacity-90">
-      <span className="opacity-70">{label}: </span>
+    <p className="text-sm text-driftwood">
+      <span className="text-mist">{label}: </span>
       {value}
     </p>
   );
@@ -94,11 +113,11 @@ export function Footer() {
     contact.addressLine1 ?? contact.phone ?? contact.whatsapp ?? contact.email ?? contact.hours;
 
   return (
-    <footer className="border-t border-dotted border-gold/40 bg-clove">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-stone bg-parchment">
+      <div className="mx-auto grid max-w-[1300px] gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4">
           <Brand />
-          <p className="max-w-[30ch] text-sm opacity-80">
+          <p className="max-w-[30ch] text-sm text-driftwood">
             {institution.legalName
               ? `${institution.legalName}${institution.cnpj ? ` · CNPJ ${institution.cnpj}` : ""}${institution.accreditation ? ` · ${institution.accreditation}` : ""}`
               : "Autoescola Destak"}
@@ -106,7 +125,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] uppercase tracking-[0.16em] opacity-65">Contato</h3>
+          <h3 className="mb-2 text-sm font-medium text-ink">Contato</h3>
           {hasContact ? (
             <>
               <ContactLine label="Endereço" value={contact.addressLine1} />
@@ -116,32 +135,32 @@ export function Footer() {
               <ContactLine label="E-mail" value={contact.email} />
             </>
           ) : (
-            <p className="text-sm opacity-70">Dados de contato a definir.</p>
+            <p className="text-sm text-mist">Dados de contato a definir.</p>
           )}
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] uppercase tracking-[0.16em] opacity-65">Horário</h3>
+          <h3 className="mb-2 text-sm font-medium text-ink">Horário</h3>
           {contact.hours ? (
-            <p className="text-sm opacity-90">{contact.hours}</p>
+            <p className="text-sm text-driftwood">{contact.hours}</p>
           ) : (
-            <p className="text-sm opacity-70">Horário a definir.</p>
+            <p className="text-sm text-mist">Horário a definir.</p>
           )}
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] uppercase tracking-[0.16em] opacity-65">Institucional</h3>
-          <a href="/privacidade" className="text-sm underline-offset-4 hover:underline">
+          <h3 className="mb-2 text-sm font-medium text-ink">Institucional</h3>
+          <a href="/privacidade" className="font-mono text-[13px] text-ash underline-offset-4 hover:text-ink">
             Política de privacidade
           </a>
-          <a href="/termos" className="text-sm underline-offset-4 hover:underline">
+          <a href="/termos" className="font-mono text-[13px] text-ash underline-offset-4 hover:text-ink">
             Termos de uso
           </a>
         </div>
       </div>
 
-      <div className="border-t border-dotted border-gold/25">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-3 px-5 py-6 text-[12px] opacity-65">
+      <div className="border-t border-stone">
+        <div className="mx-auto flex max-w-[1300px] flex-wrap justify-between gap-3 px-5 py-6 text-[13px] text-ash">
           <span>© {new Date().getFullYear()} {institution.legalName ?? "Autoescola Destak"}</span>
         </div>
       </div>
@@ -161,7 +180,7 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noreferrer noopener"
       aria-label="Falar com a autoescola no WhatsApp"
-      className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-gold text-clove shadow-none hover:bg-gold/90"
+      className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-ink text-parchment shadow-[0_14px_32px_rgba(0,0,0,0.18)] transition-colors hover:bg-driftwood"
     >
       <svg
         width="26"

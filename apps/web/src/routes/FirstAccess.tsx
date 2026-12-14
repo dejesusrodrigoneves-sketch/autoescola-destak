@@ -40,7 +40,7 @@ function PasswordField({
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-75"
+        className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash"
       >
         {label}
       </label>
@@ -51,14 +51,14 @@ function PasswordField({
           autoComplete={autoComplete}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full rounded-full border border-cardamom bg-transparent py-3 pl-5 pr-14 text-sm text-gold outline-none placeholder:text-gold/45 focus:border-gold focus:outline-2 focus:outline-gold/30 focus:outline-offset-1"
+          className="w-full rounded-[4px] border border-stone bg-parchment py-3 pl-4 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
         />
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute right-1 grid h-11 w-11 place-items-center rounded-full text-gold opacity-80 hover:bg-gold/10 hover:opacity-100"
+          className="absolute right-1 grid h-10 w-10 place-items-center rounded-[4px] text-ash transition-colors hover:bg-linen hover:text-ink"
         >
           <EyeIcon open={visible} />
         </button>
@@ -125,26 +125,26 @@ export function FirstAccess() {
 
   return (
     <section className="flex min-h-[70vh] items-center justify-center px-5 py-16">
-      <div className="flex w-full max-w-[440px] flex-col gap-5 rounded-[6px] border border-cardamom bg-clove p-8">
+      <div className="flex w-full max-w-[440px] flex-col gap-5 rounded-[4px] border border-stone bg-bone p-8 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="font-display text-3xl uppercase leading-none">Definir senha</h1>
-          <p className="text-xs opacity-70">
+          <h1 className="font-display text-[28px] font-medium leading-none tracking-[-0.02em] text-ink">Definir senha</h1>
+          <p className="text-xs text-driftwood">
             Este link vale por 24 horas e só pode ser usado uma vez.
           </p>
         </div>
 
         {!token ? (
-          <p role="alert" className="text-sm text-[#ff9db8]">
+          <p role="alert" className="text-sm text-crimson">
             Link inválido: falta o código de acesso. Peça um novo à autoescola.
           </p>
         ) : expired ? (
           <div className="flex flex-col gap-3">
-            <p role="alert" className="text-sm text-[#ff9db8]">
+            <p role="alert" className="text-sm text-crimson">
               Este link expirou ou já foi usado. Peça um novo link à autoescola.
             </p>
             <a
               href="/entrar"
-              className="w-fit rounded-full border border-gold px-4 py-2 text-[11px] uppercase tracking-[0.1em] hover:bg-gold/10"
+              className="w-fit rounded-[4px] border border-stone px-4 py-2 text-[13px] font-medium text-driftwood transition-colors hover:border-ash hover:text-ink"
             >
               Ir para o login
             </a>
@@ -166,12 +166,12 @@ export function FirstAccess() {
               autoComplete="new-password"
             />
 
-            <p className="text-[11px] leading-relaxed opacity-65">
+            <p className="text-[11px] leading-relaxed text-mist">
               Mínimo de 8 caracteres, com pelo menos uma letra e um número.
             </p>
 
             {error ? (
-              <p role="alert" className="text-xs text-[#ff9db8]">
+              <p role="alert" className="text-xs text-crimson">
                 {error}
               </p>
             ) : null}
@@ -179,7 +179,7 @@ export function FirstAccess() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3.5 font-display text-sm uppercase tracking-[0.06em] text-clove hover:bg-gold/90 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] border border-ink bg-ink px-5 py-3 text-sm font-medium text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Salvando…" : "Salvar senha"}
             </button>

@@ -1,24 +1,56 @@
 @import "tailwindcss";
 
 /*
-  Tokens do design.md (tema "Hungry Tiger"), convertidos em tema do Tailwind.
-  Regra da spec (11.2): nenhum componente escreve cor literal.
-  Trocar a paleta = editar este arquivo.
+  Design System: Cursor — warm parchment editorial (docs/DESIGN-fix.md)
+  Referência visual aprovada: docs/mockups/cursor.html
+  Regra da spec (11.2): nenhum componente escreve cor literal. Trocar a paleta = editar este arquivo.
+
+  Migração concluída (plano cursor-design-migration Task 7): os aliases do tema
+  antigo "Hungry Tiger" foram removidos. apps/web/scripts/check-legacy-tokens.mjs
+  garante que nenhuma classe legada volte ao source.
 */
 @theme {
-  --color-gold: #faae33;
-  --color-rust: #823513;
-  --color-saffron: #9f531b;
-  --color-spice: #402011;
-  --color-clove: #281006;
-  --color-cardamom: #6b2e12;
-  --color-chili: #d1255c;
+  /* ===== Tokens canônicos (light é o default) ===== */
+  --color-parchment: #f7f7f4; /* canvas */
+  --color-bone: #f2f1ed; /* superfície de card */
+  --color-linen: #e6e5e0; /* superfície elevada / botão secundário */
+  --color-stone: #cdcdc9; /* hairline borders */
+  --color-mist: #a1a19f; /* texto terciário / placeholder */
+  --color-driftwood: #84847e; /* corpo secundário */
+  --color-ash: #7a7974; /* ícones, labels surdos */
+  --color-ink: #26251e; /* texto primário, botão primário */
+  --color-ember: #f54e00; /* acento de LINK/ÊNFASE — nunca fundo */
+  --color-amber: #c08532; /* ação quente (Build/Continue) */
+  --color-forest: #34785c; /* ação verde / estado selecionado */
+  --color-verdant: #1f8a65; /* acento verde de texto */
+  --color-crimson: #cf2d56; /* acento vermelho / erro */
 
-  --font-display: "Antonio", ui-sans-serif, system-ui, sans-serif;
+  /* ===== Fontes ===== */
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif; /* substitui Antonio */
   --font-ui: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", ui-serif, serif; /* EB Garamond local */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --radius-card: 6px;
-  --radius-pill: 9999px;
+  /* ===== Radius (4px universal; modais 8px) ===== */
+  --radius-card: 4px;
+  --radius-pill: 9999px; /* só chips decorativos (trust strip) */
+}
+
+/* ===== Dark mode: inversão semântica (mesmos papéis, valores trocados) ===== */
+[data-theme="dark"] {
+  --color-parchment: #1a1a18;
+  --color-bone: #26251e;
+  --color-linen: #2d2c26;
+  --color-stone: #3d3c36;
+  --color-mist: #84847e;
+  --color-driftwood: #a1a19f;
+  --color-ash: #cdcdc9;
+  --color-ink: #f7f7f4;
+  --color-ember: #f54e00;
+  --color-amber: #d4a574;
+  --color-forest: #4db87c;
+  --color-verdant: #34d4a0;
+  --color-crimson: #e87a9a;
 }
 
 html,
@@ -27,18 +59,44 @@ body,
   height: 100%;
 }
 
+html {
+  color-scheme: light dark;
+}
+
 body {
   margin: 0;
-  background-color: var(--color-rust);
-  color: var(--color-gold);
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
   font-family: var(--font-ui);
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background-color: #8bc4f8;
+}
+
+/*
+  Camada global de desintoxicação tipográfica (decisão D2 do design doc):
+  enquanto os arquivos migram um a um, headings globais já entram no padrão
+  Cursor — peso 400–500, sem uppercase, tracking progressivamente negativo.
+*/
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
 }
 
 /* Foco sempre visivel (spec, 11.4). */
 :focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

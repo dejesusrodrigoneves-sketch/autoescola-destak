@@ -61,6 +61,14 @@ const PAYMENT_CONFIRMED_TEMPLATE =
   "📄 *Referência:* {{protocolo}}\n" +
   "📅 *Data:* {{data}}";
 
+/** Template enviado ao ALUNO (dono do telefone) quando há consentimento de WhatsApp. Editável via SiteSetting "notify.payment_confirmed_aluno". */
+export const PAYMENT_CONFIRMED_STUDENT_TEMPLATE =
+  "✅ *Pagamento confirmado — Autoescola Destak*\n\n" +
+  "Olá, {{nome}}! Recebemos seu pagamento de {{valor}} ({{forma}}) em {{data}}.\n" +
+  "Protocolo: {{protocolo}}\n\n" +
+  "🔑 Seu link de acesso (vale 24 horas):\n{{link}}\n\n" +
+  "Se o link expirar, fale com a autoescola para gerar um novo.";
+
 const DEFAULT_LESSON_SCHEDULED_TEMPLATE =
   "Aula agendada na Destak: {{data}} às {{hora}} com {{instrutor}}.";
 
@@ -180,10 +188,19 @@ export class NotificationsService {
   }
 
   /**
-   * Enfileira a mensagem de pagamento confirmado para o WhatsApp da escola
-   * (não do comprador). Deduplicada por charge via dedupeKey.
+   * Enfileira a mensagem de pagamento confirmado:
+   *  - sempre para o WhatsApp da escola (dossiê completo, dedupeKey :school);
+   *  - e para o telefone do aluno (confirmação + link) SOMENTE se houver
+   *    consentimento de WhatsApp registrado (LGPD), dedupeKey :aluno.
    */
-  async enqueuePaymentConfirmed(charge: PaymentConfirmedCharge, database?: DbClient): Promise<void> {
+  async enqueuePaymentConfirmed(
+    charge: PaymentConfirmedCharge,
+    database?: DbClient,
+    options?: {
+      accessUrl?: string | null;
+      student?: { phone?: string | null; consentWhatsapp?: boolean | null } | null;
+    },
+  ): Promise<void> {
     const db = database ?? this.db();
     const destination = await this.schoolWhatsapp(db);
     if (!destination) {
@@ -221,7 +238,35 @@ export class NotificationsService {
         body,
         relatedType: "Charge",
         relatedId: charge.id,
-        dedupeKey: `payment-confirmed:${charge.id}`,
+        dedupeKey: `payment-confirmed:${charge.id}:school`,
+      },
+      database,
+    );
+
+    // Mensagem ao aluno: exige consentimento + telefone válido.
+    const student = options?.student;
+    if (!student?.consentWhatsapp) return;
+    const studentPhone = normalizePhoneBR(student.phone ?? "");
+    if (!studentPhone) return;
+
+    const studentTemplate = await this.templateFor("PAYMENT_CONFIRMED_ALUNO", db);
+    const studentBody = this.renderTemplate(studentTemplate, {
+      nome: charge.buyerName ?? "—",
+      valor: formatCurrency(charge.amountCents ?? 0),
+      forma: formatInstallments(charge.method ?? "PIX", charge.installments ?? 1),
+      data: formatDateBR(charge.paidAt ?? new Date()),
+      protocolo: charge.externalReference ?? charge.id,
+      link: options?.accessUrl ?? "—",
+    });
+
+    await this.enqueue(
+      {
+        template: "PAYMENT_CONFIRMED_ALUNO",
+        destination: studentPhone,
+        body: studentBody,
+        relatedType: "Charge",
+        relatedId: charge.id,
+        dedupeKey: `payment-confirmed:${charge.id}:aluno`,
       },
       database,
     );
@@ -353,6 +398,7 @@ export class NotificationsService {
   private async templateFor(key: string, db: DbClient | null = this.db()): Promise<string> {
     const defaults: Record<string, string> = {
       PAYMENT_CONFIRMED: PAYMENT_CONFIRMED_TEMPLATE,
+      PAYMENT_CONFIRMED_ALUNO: PAYMENT_CONFIRMED_STUDENT_TEMPLATE,
       LESSON_SCHEDULED: DEFAULT_LESSON_SCHEDULED_TEMPLATE,
       LESSON_CANCELED: DEFAULT_LESSON_CANCELED_TEMPLATE,
     };

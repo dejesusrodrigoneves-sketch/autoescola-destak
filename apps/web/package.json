@@ -13,6 +13,7 @@
     "lint": "eslint src scripts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "check:design": "node scripts/check-legacy-tokens.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

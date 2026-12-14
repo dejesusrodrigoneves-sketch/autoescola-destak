@@ -194,7 +194,7 @@ export function InstructorArea() {
       subtitle="Inicie a aula, inclua os alunos, encerre e registre. O tempo é contado pelo servidor."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
@@ -204,12 +204,12 @@ export function InstructorArea() {
           {notifications.map((notification) => (
             <div
               key={notification.lessonId}
-              className="flex flex-wrap items-center gap-3 rounded-[6px] border border-gold bg-gold/10 p-4 text-sm"
+              className="flex flex-wrap items-center gap-3 rounded-[4px] border border-amber/30 bg-amber/10 p-4 text-sm"
             >
-              <span className="font-display text-xs uppercase tracking-[0.1em]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 {notification.autoClosed ? "Aula encerrada automaticamente" : "Relatório pendente"}
               </span>
-              <span className="text-xs opacity-80">
+              <span className="text-xs text-driftwood">
                 {notification.studentNames.join(", ")} ·{" "}
                 {notification.endedAt ? formatWhen(notification.endedAt) : ""} ·{" "}
                 {notification.minutes} min
@@ -217,7 +217,7 @@ export function InstructorArea() {
               <button
                 type="button"
                 onClick={() => openReport(notification.lessonId)}
-                className="ml-auto rounded-full bg-gold px-4 py-1.5 font-display text-[11px] uppercase tracking-[0.1em] text-clove"
+                className="ml-auto rounded-[4px] border border-ink bg-ink px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood"
               >
                 Registrar agora
               </button>
@@ -227,9 +227,9 @@ export function InstructorArea() {
       ) : null}
 
       {running ? (
-        <section className="flex flex-col gap-4 rounded-[6px] border border-gold bg-spice p-6">
+        <section className="flex flex-col gap-4 rounded-[4px] border border-stone bg-bone p-6 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="rounded-full border border-gold px-3 py-1 text-[10px] uppercase tracking-[0.12em]">
+            <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
               aula em andamento
             </span>
             <span className="font-display text-4xl tabular-nums">
@@ -241,7 +241,7 @@ export function InstructorArea() {
             {running.students.map((student) => (
               <span
                 key={student.id}
-                className="rounded-full border border-cardamom px-3 py-1 text-[11px] uppercase tracking-[0.08em]"
+                className="rounded-[4px] border border-stone px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
               >
                 {student.name}
               </span>
@@ -252,7 +252,7 @@ export function InstructorArea() {
             type="button"
             disabled={busy}
             onClick={() => void finishLesson(running)}
-            className="w-fit rounded-full bg-gold px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] text-clove disabled:opacity-60"
+            className="w-fit rounded-[4px] border border-ink bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
           >
             Encerrar aula
           </button>
@@ -260,31 +260,31 @@ export function InstructorArea() {
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl uppercase">Aulas</h2>
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Aulas</h2>
 
         {lessons === null ? (
-          <p className="text-sm opacity-70">Carregando aulas…</p>
+          <p className="text-sm text-driftwood">Carregando aulas…</p>
         ) : lessons.length === 0 ? (
-          <p className="text-sm opacity-70">Nenhuma aula atribuída a você ainda.</p>
+          <p className="text-sm text-driftwood">Nenhuma aula atribuída a você ainda.</p>
         ) : (
           lessons.map((lesson) => (
             <article
               key={lesson.id}
-              className="flex flex-col gap-3 rounded-[6px] bg-spice p-4 text-sm"
+              className="flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-4 text-sm"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display text-base uppercase">
+                  <p className="font-display text-sm font-medium tracking-[-0.01em]">
                     {lesson.students.map((student) => student.name).join(" + ") ||
                       "sem alunos"}
                   </p>
-                  <p className="mt-1 text-[12px] opacity-70">
+                  <p className="mt-1 text-[12px] text-mist">
                     {formatWhen(lesson.scheduledAt)} · {lesson.durationMin} min ·{" "}
                     {lesson.students.length} aluno(s)
                   </p>
                 </div>
 
-                <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85">
+                <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                   {statusLabel[lesson.status] ?? lesson.status}
                 </span>
               </div>
@@ -297,7 +297,7 @@ export function InstructorArea() {
                       setSelected(lesson.students.map((student) => student.id));
                       setOverlay({ mode: "start", lesson });
                     }}
-                    className="rounded-full bg-gold px-4 py-1.5 font-display text-[11px] uppercase tracking-[0.1em] text-clove"
+                    className="rounded-[4px] border border-ink bg-ink px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood"
                   >
                     Iniciar aula
                   </button>
@@ -307,27 +307,27 @@ export function InstructorArea() {
                   <button
                     type="button"
                     onClick={() => openReport(lesson.id)}
-                    className="rounded-full border border-gold px-4 py-1.5 text-[11px] uppercase tracking-[0.1em] hover:bg-gold/10"
+                    className="rounded-[4px] border border-stone px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
                   >
                     {lesson.reports.length > 0 ? "Editar relatórios" : "Registrar relatório"}
                   </button>
                 ) : null}
 
                 {lesson.autoClosed ? (
-                  <span className="rounded-full border border-chili px-3 py-1 text-[10px] uppercase tracking-[0.1em] text-[#ffb3c9]">
+                  <span className="inline-flex items-center rounded-[4px] border border-crimson/40 bg-crimson/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-crimson">
                     encerrada automaticamente
                   </span>
                 ) : null}
               </div>
 
               {lesson.reports.length > 0 ? (
-                <div className="border-t border-dotted border-gold/25 pt-3">
+                <div className="border-t border-stone pt-3">
                   {lesson.students.map((student) => {
                     const report = lesson.reports.find((item) => item.studentId === student.id);
                     if (!report) return null;
 
                     return (
-                      <p key={student.id} className="text-[12px] leading-relaxed opacity-85">
+                      <p key={student.id} className="text-[12px] leading-relaxed text-driftwood">
                         <strong>{student.name}</strong> ·{" "}
                         {report.performance ? performanceLabel[report.performance] : "—"}
                         {report.content ? ` — ${report.content}` : ""}
@@ -343,18 +343,18 @@ export function InstructorArea() {
 
       {overlay ? (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-clove/90 p-5"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-5 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="overlay-title"
         >
-          <div className="flex max-h-[88vh] w-full max-w-[540px] flex-col gap-4 overflow-auto rounded-[14px] border border-cardamom bg-clove p-6">
+          <div className="flex max-h-[88vh] w-full max-w-[540px] flex-col gap-4 overflow-auto rounded-[8px] border border-stone bg-bone p-6 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 id="overlay-title" className="font-display text-2xl uppercase leading-tight">
+                <h2 id="overlay-title" className="font-display text-xl font-medium leading-snug tracking-[-0.01em]">
                   {overlay.mode === "start" ? "Iniciar aula" : "Registro da aula"}
                 </h2>
-                <p className="mt-1 text-xs opacity-70">
+                <p className="mt-1 text-xs text-driftwood">
                   {overlay.lesson.students.length} aluno(s) · {formatWhen(overlay.lesson.scheduledAt)}
                 </p>
               </div>
@@ -362,7 +362,7 @@ export function InstructorArea() {
                 type="button"
                 onClick={() => setOverlay(null)}
                 aria-label="Fechar"
-                className="grid h-9 w-9 place-items-center rounded-full border border-cardamom"
+                className="grid h-9 w-9 place-items-center rounded-[4px] border border-stone text-ash transition-colors hover:bg-linen hover:text-ink"
               >
                 ✕
               </button>
@@ -371,7 +371,7 @@ export function InstructorArea() {
             {overlay.mode === "start" ? (
               <>
                 <div className="flex flex-col gap-2">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Quem está na aula
                   </span>
                   <div className="flex max-h-[260px] flex-col gap-2 overflow-auto">
@@ -380,7 +380,7 @@ export function InstructorArea() {
                       return (
                         <label
                           key={student.id}
-                          className="flex cursor-pointer items-center gap-3 rounded-full border border-cardamom px-4 py-2"
+                          className="flex cursor-pointer items-center gap-3 rounded-[4px] border border-stone px-4 py-2 transition-colors hover:border-ash"
                         >
                           <input
                             type="checkbox"
@@ -392,11 +392,11 @@ export function InstructorArea() {
                                   : [...current, student.id],
                               )
                             }
-                            className="h-5 w-5 accent-[var(--color-gold)]"
+                            className="h-5 w-5 accent-[var(--color-ink)]"
                           />
                           <span className="text-sm">{student.name}</span>
                           {student.category ? (
-                            <span className="ml-auto text-[11px] opacity-60">
+                            <span className="ml-auto text-[11px] text-mist">
                               {student.category}
                             </span>
                           ) : null}
@@ -410,7 +410,7 @@ export function InstructorArea() {
                   type="button"
                   disabled={busy || selected.length === 0}
                   onClick={() => void startLesson(overlay.lesson)}
-                  className="rounded-full bg-gold px-5 py-3 font-display text-xs uppercase tracking-[0.1em] text-clove disabled:opacity-50"
+                  className="rounded-[4px] border border-ink bg-ink px-5 py-3 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-50"
                 >
                   Iniciar com {selected.length} aluno(s)
                 </button>
@@ -420,10 +420,10 @@ export function InstructorArea() {
                 {overlay.lesson.students.map((student) => (
                   <div
                     key={student.id}
-                    className="flex flex-col gap-2 border-t border-dotted border-gold/25 pt-3 first:border-0 first:pt-0"
+                    className="flex flex-col gap-2 border-t border-stone pt-3 first:border-0 first:pt-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-sm uppercase">{student.name}</span>
+                      <span className="font-display text-sm font-medium tracking-[-0.01em]">{student.name}</span>
                       <select
                         value={drafts[student.id]?.performance ?? "EVOLUINDO"}
                         onChange={(event) =>
@@ -435,7 +435,7 @@ export function InstructorArea() {
                             },
                           }))
                         }
-                        className="rounded-full border border-cardamom bg-transparent px-3 py-1.5 text-xs"
+                        className="rounded-[4px] border border-stone bg-parchment px-3 py-1.5 text-xs text-ink outline-none transition-colors hover:border-ash focus:border-ink"
                         aria-label={`Desempenho de ${student.name}`}
                       >
                         <option value="EVOLUINDO">Evoluindo bem</option>
@@ -459,16 +459,16 @@ export function InstructorArea() {
                       maxLength={2000}
                       placeholder="Relatório (opcional)"
                       aria-label={`Relatório de ${student.name}`}
-                      className="w-full resize-y rounded-[10px] border border-cardamom bg-transparent px-4 py-2.5 text-sm"
+                      className="w-full resize-y rounded-[4px] border border-stone bg-parchment px-4 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink"
                     />
                   </div>
                 ))}
 
-                <div className="flex flex-wrap justify-end gap-2 border-t border-dotted border-gold/25 pt-3">
+                <div className="flex flex-wrap justify-end gap-2 border-t border-stone pt-3">
                   <button
                     type="button"
                     onClick={() => setOverlay(null)}
-                    className="rounded-full border border-cardamom px-4 py-2 text-[11px] uppercase tracking-[0.1em]"
+                    className="rounded-[4px] border border-stone px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
                   >
                     Agora não
                   </button>
@@ -476,13 +476,13 @@ export function InstructorArea() {
                     type="button"
                     disabled={busy}
                     onClick={() => void saveReports(overlay.lesson)}
-                    className="rounded-full bg-gold px-5 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-clove disabled:opacity-60"
+                    className="rounded-[4px] border border-ink bg-ink px-5 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
                   >
                     {busy ? "Salvando…" : "Salvar relatórios"}
                   </button>
                 </div>
 
-                <p className="text-[11px] opacity-60">
+                <p className="text-[11px] text-mist">
                   Nada é obrigatório: salvar sem texto mantém a aula com o tempo registrado.
                 </p>
               </>

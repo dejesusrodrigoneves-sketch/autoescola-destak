@@ -100,21 +100,21 @@ export function AdminSettings() {
       subtitle="Tudo que aparece no rodapé, no botão flutuante e nos avisos automáticos. Vazio = não aparece no site."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       {loading ? (
-        <p className="text-sm opacity-70">Carregando…</p>
+        <p className="text-sm text-driftwood">Carregando…</p>
       ) : (
         <form onSubmit={save} className="flex flex-col gap-4">
           {keys.map((key) => {
             const isLong = key.includes("Template") || key.endsWith("_scheduled") || key.endsWith("_canceled") || key === "seo.description";
 
             return (
-              <div key={key} className="flex flex-col gap-1.5 rounded-[6px] bg-spice p-4">
-                <label htmlFor={`setting-${key}`} className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-75">
+              <div key={key} className="flex flex-col gap-1.5 rounded-[4px] border border-stone bg-bone p-4">
+                <label htmlFor={`setting-${key}`} className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                   {fieldLabel[key] ?? key}
                 </label>
 
@@ -126,7 +126,7 @@ export function AdminSettings() {
                     onChange={(event) =>
                       setDraft((current) => ({ ...current, [key]: event.target.value }))
                     }
-                    className="w-full resize-y rounded-[10px] border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                    className="w-full resize-y rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
                   />
                 ) : (
                   <input
@@ -135,11 +135,11 @@ export function AdminSettings() {
                     onChange={(event) =>
                       setDraft((current) => ({ ...current, [key]: event.target.value }))
                     }
-                    className="w-full rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                    className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
                   />
                 )}
 
-                {fieldHint[key] ? <p className="text-[11px] opacity-60">{fieldHint[key]}</p> : null}
+                {fieldHint[key] ? <p className="text-[11px] text-mist">{fieldHint[key]}</p> : null}
               </div>
             );
           })}
@@ -148,11 +148,11 @@ export function AdminSettings() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-full bg-gold px-6 py-3 font-display text-sm uppercase tracking-[0.06em] text-clove hover:bg-gold/90 disabled:opacity-60"
+              className="rounded-[4px] border border-ink bg-ink px-6 py-3 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
             >
               {saving ? "Salvando…" : "Salvar tudo"}
             </button>
-            {saved ? <span role="status" className="text-xs opacity-85">✓ salvo</span> : null}
+            {saved ? <span role="status" className="text-xs text-forest">✓ salvo</span> : null}
           </div>
         </form>
       )}

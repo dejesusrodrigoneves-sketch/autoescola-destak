@@ -67,25 +67,25 @@ export function AdminArea() {
       subtitle="Resumo do dia. Cada cartão leva direto para a tela certa."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       {overview === null ? (
-        <p className="text-sm opacity-70">Carregando…</p>
+        <p className="text-sm text-driftwood">Carregando…</p>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               to="/admin/alunos"
-              className="rounded-[6px] bg-spice p-5 hover:bg-spice/80"
+              className="rounded-[4px] border border-stone bg-bone p-5 transition-colors hover:bg-linen"
             >
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Alunos matriculados
               </p>
-              <p className="mt-1 font-display text-3xl leading-none">{overview.studentsEnrolled}</p>
-              <p className="mt-1 text-[11px] opacity-60">
+              <p className="mt-1 font-display text-[28px] font-medium leading-none tracking-[-0.02em]">{overview.studentsEnrolled}</p>
+              <p className="mt-1 text-[11px] text-mist">
                 de {overview.studentsTotal} cadastrados · {overview.studentsAwaitingAccess}{" "}
                 aguardando acesso
               </p>
@@ -95,49 +95,49 @@ export function AdminArea() {
               to="/admin/cobrancas"
               className={
                 overview.overdueCount > 0
-                  ? "rounded-[6px] border border-chili bg-chili/15 p-5 hover:bg-chili/25"
-                  : "rounded-[6px] bg-spice p-5 hover:bg-spice/80"
+                  ? "rounded-[4px] border border-crimson/50 bg-crimson/10 p-5 transition-colors hover:bg-crimson/20"
+                  : "rounded-[4px] border border-stone bg-bone p-5 transition-colors hover:bg-linen"
               }
             >
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Inadimplência</p>
-              <p className="mt-1 font-display text-3xl leading-none">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Inadimplência</p>
+              <p className="mt-1 font-display text-[28px] font-medium leading-none tracking-[-0.02em]">
                 {formatCentsToBRL(overview.overdueCents)}
               </p>
-              <p className="mt-1 text-[11px] opacity-60">
+              <p className="mt-1 text-[11px] text-mist">
                 {overview.overdueCount} cobrança(s) vencida(s) · {overview.openChargesCount} em
                 aberto
               </p>
             </Link>
 
-            <Link to="/admin/aulas" className="rounded-[6px] bg-spice p-5 hover:bg-spice/80">
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Aulas hoje</p>
-              <p className="mt-1 font-display text-3xl leading-none">{overview.lessonsToday}</p>
-              <p className="mt-1 text-[11px] opacity-60">na agenda</p>
+            <Link to="/admin/aulas" className="rounded-[4px] border border-stone bg-bone p-5 transition-colors hover:bg-linen">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Aulas hoje</p>
+              <p className="mt-1 font-display text-[28px] font-medium leading-none tracking-[-0.02em]">{overview.lessonsToday}</p>
+              <p className="mt-1 text-[11px] text-mist">na agenda</p>
             </Link>
 
             <Link
               to="/admin/notificacoes"
               className={
                 overview.failedNotifications > 0
-                  ? "rounded-[6px] border border-chili bg-chili/15 p-5 hover:bg-chili/25"
-                  : "rounded-[6px] bg-spice p-5 hover:bg-spice/80"
+                  ? "rounded-[4px] border border-crimson/50 bg-crimson/10 p-5 transition-colors hover:bg-crimson/20"
+                  : "rounded-[4px] border border-stone bg-bone p-5 transition-colors hover:bg-linen"
               }
             >
-              <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Avisos falhados
               </p>
-              <p className="mt-1 font-display text-3xl leading-none">
+              <p className="mt-1 font-display text-[28px] font-medium leading-none tracking-[-0.02em]">
                 {overview.failedNotifications}
               </p>
-              <p className="mt-1 text-[11px] opacity-60">envios de WhatsApp com erro</p>
+              <p className="mt-1 text-[11px] text-mist">envios de WhatsApp com erro</p>
             </Link>
           </div>
 
           <section className="flex flex-col gap-2">
-            <h2 className="font-display text-xl uppercase">Pendências</h2>
+            <h2 className="font-display text-lg font-medium tracking-[-0.01em]">Pendências</h2>
 
             {overview.pending.length === 0 ? (
-              <p className="text-sm opacity-70">Nada pendente no momento.</p>
+              <p className="text-sm text-driftwood">Nada pendente no momento.</p>
             ) : (
               overview.pending.map((key) => {
                 const item = pendingLabel[key] ?? { text: key, href: "/admin" };
@@ -145,11 +145,11 @@ export function AdminArea() {
                 return (
                   <div
                     key={key}
-                    className="flex flex-wrap items-center gap-3 rounded-[6px] bg-spice p-4 text-sm"
+                    className="flex flex-wrap items-center gap-3 rounded-[4px] border border-stone bg-bone p-4 text-sm"
                   >
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 flex-none rounded-full bg-chili"
+                      className="h-2 w-2 flex-none rounded-full bg-crimson"
                     />
                     <span>{item.text}</span>
                     <Link

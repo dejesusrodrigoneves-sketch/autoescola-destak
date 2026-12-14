@@ -203,14 +203,14 @@ export function AdminCharges() {
       subtitle="Baixa manual, cancelamento e estorno. O estorno só é dado como concluído quando o Asaas confirma."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
-      <section className="flex flex-col gap-4 border-b border-dotted border-gold/40 pb-8">
-        <h2 className="font-display text-2xl uppercase">Nova cobrança</h2>
-        <p className="max-w-[70ch] text-[12px] opacity-70">
+      <section className="flex flex-col gap-4 border-b border-stone pb-8">
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Nova cobrança</h2>
+        <p className="max-w-[70ch] text-[12px] text-driftwood">
           Para aluno que não passou pelo site: matrícula no balcão, aula extra ou parcela
           negociada. Só o admin emite cobrança avulsa.
         </p>
@@ -225,11 +225,11 @@ export function AdminCharges() {
           }}
         >
           <label className="flex flex-col gap-1.5 lg:col-span-2">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Aluno</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Aluno</span>
             <select
               name="studentId"
               required
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             >
               <option value="">Selecione</option>
               {students.map((student) => (
@@ -241,7 +241,7 @@ export function AdminCharges() {
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Valor (R$)
             </span>
             <input
@@ -249,12 +249,12 @@ export function AdminCharges() {
               required
               inputMode="decimal"
               placeholder="1900,00"
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
 
           <label className="flex flex-col gap-1.5 lg:col-span-2">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Descrição (aparece no boleto)
             </span>
             <input
@@ -262,40 +262,40 @@ export function AdminCharges() {
               required
               minLength={3}
               maxLength={120}
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Vencimento</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Vencimento</span>
             <input
               name="dueDate"
               type="date"
               required
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Parcelas</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Parcelas</span>
             <input
               name="installments"
               type="number"
               min={1}
               max={12}
               defaultValue={1}
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Forma de pagamento
             </span>
             <select
               name="method"
               defaultValue="BOLETO"
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             >
               <option value="BOLETO">Boleto</option>
               <option value="PIX">Pix</option>
@@ -306,12 +306,12 @@ export function AdminCharges() {
             <button
               type="submit"
               disabled={busy}
-              className="rounded-full bg-gold px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-60"
+              className="rounded-[4px] border border-ink bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
             >
               {busy ? "Emitindo…" : "Emitir cobrança"}
             </button>
             {feedback ? (
-              <span role="status" className="ml-3 text-[12px] opacity-85">
+              <span role="status" className="ml-3 text-[12px] text-driftwood">
                 {feedback}
               </span>
             ) : null}
@@ -320,9 +320,9 @@ export function AdminCharges() {
       </section>
 
       {charges === null ? (
-        <p className="text-sm opacity-70">Carregando cobranças…</p>
+        <p className="text-sm text-driftwood">Carregando cobranças…</p>
       ) : charges.length === 0 ? (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-driftwood">
           Nenhuma cobrança ainda. Elas aparecem aqui quando alguém compra um plano pelo site.
         </p>
       ) : (
@@ -338,14 +338,14 @@ export function AdminCharges() {
                 key={charge.id}
                 className={
                   overdue
-                    ? "flex flex-col gap-3 rounded-[6px] border border-chili bg-chili/15 p-4 text-sm"
-                    : "flex flex-col gap-3 rounded-[6px] bg-spice p-4 text-sm"
+                    ? "flex flex-col gap-3 rounded-[4px] border border-crimson/50 bg-crimson/10 p-4 text-sm"
+                    : "flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-4 text-sm"
                 }
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-display text-base uppercase">{charge.buyerName}</p>
-                    <p className="mt-1 text-[12px] opacity-70">
+                    <p className="font-display text-sm font-medium tracking-[-0.01em]">{charge.buyerName}</p>
+                    <p className="mt-1 text-[12px] text-mist">
                       {charge.description ?? charge.planName ?? "Cobrança"}
                       {charge.installments > 1 ? ` · ${charge.installments}x` : ""} ·{" "}
                       {methodLabel[charge.method] ?? charge.method} ·{" "}
@@ -354,19 +354,19 @@ export function AdminCharges() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="font-display text-lg">{formatCentsToBRL(charge.amountCents)}</span>
+                    <span className="font-display text-lg font-medium tracking-[-0.01em]">{formatCentsToBRL(charge.amountCents)}</span>
                     <span
                       className={
                         overdue
-                          ? "rounded-full bg-chili px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-white"
-                          : "rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85"
+                          ? "inline-flex items-center rounded-[4px] bg-crimson px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.004em] text-parchment"
+                          : "inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink"
                       }
                     >
                       {overdue ? "inadimplente" : statusLabel[charge.status] ?? charge.status}
                     </span>
                     {charge.chargebackStatus ? (
                       <span
-                        className="rounded-full bg-chili px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-white"
+                        className="inline-flex items-center rounded-[4px] bg-crimson px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.004em] text-parchment"
                         title={charge.chargebackReason ?? undefined}
                       >
                         chargeback {charge.chargebackStatus}
@@ -378,7 +378,7 @@ export function AdminCharges() {
                 <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={`/pagamento/${charge.publicToken}`}
-                    className="rounded-full border border-cardamom px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-gold/10"
+                    className="rounded-[4px] border border-stone px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
                   >
                     Ver cobrança
                   </a>
@@ -389,7 +389,7 @@ export function AdminCharges() {
                         type="button"
                         disabled={busy}
                         onClick={() => void markPaid(charge)}
-                        className="rounded-full bg-gold px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] text-clove disabled:opacity-50"
+                        className="rounded-[4px] border border-ink bg-ink px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-50"
                       >
                         Marcar recebido
                       </button>
@@ -397,7 +397,7 @@ export function AdminCharges() {
                         type="button"
                         disabled={busy}
                         onClick={() => void cancel(charge)}
-                        className="rounded-full border border-cardamom px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] disabled:opacity-50"
+                        className="rounded-[4px] border border-stone px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-driftwood disabled:opacity-50"
                       >
                         Cancelar
                       </button>
@@ -409,14 +409,14 @@ export function AdminCharges() {
                       type="button"
                       disabled={busy}
                       onClick={() => void openRefund(charge)}
-                      className="rounded-full border border-chili px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] text-[#ffb3c9] disabled:opacity-50"
+                      className="rounded-[4px] border border-crimson px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.004em] text-crimson disabled:opacity-50"
                     >
                       Estornar
                     </button>
                   ) : null}
 
                   {charge.refunds.length > 0 ? (
-                    <span className="text-[11px] opacity-70">
+                    <span className="text-[11px] text-mist">
                       estorno: {formatCentsToBRL(charge.refunds[0]?.amountCents ?? 0)} (
                       {charge.refunds[0]?.status})
                     </span>
@@ -430,25 +430,25 @@ export function AdminCharges() {
 
       {refundTarget ? (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-clove/90 p-5"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-5 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="refund-title"
         >
-          <div className="flex w-full max-w-[480px] flex-col gap-4 rounded-[14px] border border-cardamom bg-clove p-6">
-            <h2 id="refund-title" className="font-display text-2xl uppercase leading-tight">
+          <div className="flex w-full max-w-[480px] flex-col gap-4 rounded-[8px] border border-stone bg-bone p-6 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
+            <h2 id="refund-title" className="font-display text-xl font-medium leading-snug tracking-[-0.01em]">
               Estornar cobrança
             </h2>
 
             <div className="flex flex-col gap-1.5 text-sm">
-              <p className="opacity-80">
+              <p className="text-driftwood">
                 Pago em {formatDate(refundTarget.charge.paidAt)} ·{" "}
                 {refundTarget.preview.daysSincePaid} dia(s)
               </p>
-              <p className="opacity-80">
+              <p className="text-driftwood">
                 Valor pago: {formatCentsToBRL(refundTarget.charge.amountCents)}
               </p>
-              <p className="opacity-80">
+              <p className="text-driftwood">
                 Retenção ({refundTarget.preview.retentionPercent}%):{" "}
                 {formatCentsToBRL(refundTarget.preview.retainedCents)}
               </p>
@@ -458,14 +458,14 @@ export function AdminCharges() {
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Motivo (10 a 300 caracteres)
               </span>
               <textarea
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 rows={3}
-                className="w-full resize-y rounded-[10px] border border-cardamom bg-transparent px-4 py-3 text-sm"
+                className="w-full resize-y rounded-[4px] border border-stone bg-parchment px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
 
@@ -473,7 +473,7 @@ export function AdminCharges() {
               <button
                 type="button"
                 onClick={() => setRefundTarget(null)}
-                className="rounded-full border border-cardamom px-4 py-2 text-[11px] uppercase tracking-[0.1em]"
+                className="rounded-[4px] border border-stone px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
               >
                 Voltar
               </button>
@@ -481,13 +481,13 @@ export function AdminCharges() {
                 type="button"
                 disabled={busy || reason.trim().length < 10}
                 onClick={() => void confirmRefund()}
-                className="rounded-full bg-gold px-5 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-clove disabled:opacity-50"
+                className="rounded-[4px] border border-crimson bg-crimson px-5 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:brightness-110 disabled:opacity-50"
               >
                 {busy ? "Estornando…" : "Confirmar estorno"}
               </button>
             </div>
 
-            <p className="text-[11px] opacity-60">
+            <p className="text-[11px] text-mist">
               Se o Asaas não confirmar, a cobrança continua como paga.
             </p>
           </div>

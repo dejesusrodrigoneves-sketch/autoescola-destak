@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "../auth/auth.module";
 import { NotificationsModule } from "../notifications/notifications.module";
+import { PaymentsModule } from "../payments/payments.module";
 import { AdminCarouselController } from "./carousel/carousel.controller";
 import { AdminCarouselService } from "./carousel/carousel.service";
 import { AdminOverviewController } from "./overview/overview.controller";
@@ -22,7 +23,7 @@ import { AdminStudentsService } from "./students/students.service";
 import { AdminUsersController } from "./users.controller";
 
 @Module({
-  imports: [AuthModule, NotificationsModule, AuditModule],
+  imports: [AuthModule, NotificationsModule, AuditModule, PaymentsModule],
   controllers: [
     AdminUsersController,
     AdminPlansController,

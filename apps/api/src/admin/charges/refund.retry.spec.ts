@@ -4,8 +4,18 @@ import { AsaasClient } from "../../payments/asaas.client";
 import type { AsaasPayment } from "../../payments/asaas.client";
 import type { PrismaService } from "../../prisma/prisma.service";
 import type { AuditService } from "../audit.service";
+import type { NotificationsService } from "../../notifications/notifications.service";
+import type { PaymentProvisioningService } from "../../payments/payment-provisioning.service";
 
 const auditStub = { record: jest.fn(async () => undefined) } as unknown as AuditService;
+const notificationsStub = {
+  enqueuePaymentConfirmed: jest.fn(async () => undefined),
+  processPending: jest.fn(async () => 0),
+} as unknown as NotificationsService;
+const provisioningStub = {
+  ensureChargeStudent: jest.fn(),
+  issueFirstAccessToken: jest.fn(),
+} as unknown as PaymentProvisioningService;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -41,7 +51,12 @@ function makeDb(charge: ReturnType<typeof makeCharge>) {
 type Db = ReturnType<typeof makeDb>;
 
 function makeService(db: Db) {
-  return new AdminChargesService({ db } as unknown as PrismaService, auditStub);
+  return new AdminChargesService(
+    { db } as unknown as PrismaService,
+    auditStub,
+    notificationsStub,
+    provisioningStub,
+  );
 }
 
 function paymentWithRefunds(refunds: { id: string; status: string; value: number }[]) {

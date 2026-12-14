@@ -11,6 +11,8 @@ import { AsaasClient, centsToDecimal, toAsaasDate } from "../../payments/asaas.c
 import { refundChargeStatus } from "../../payments/charge-state";
 import { PrismaService } from "../../prisma/prisma.service";
 import { AuditService } from "../audit.service";
+import { NotificationsService } from "../../notifications/notifications.service";
+import { PaymentProvisioningService } from "../../payments/payment-provisioning.service";
 import type { CreateChargeDto } from "./charges.dto";
 import { computeRefund } from "./refund-policy";
 
@@ -23,6 +25,8 @@ export class AdminChargesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
+    private readonly provisioning: PaymentProvisioningService,
   ) {}
 
   private db(): PrismaClient {
@@ -219,21 +223,66 @@ export class AdminChargesService {
       throw new ConflictException("Só é possível dar baixa em cobrança em aberto");
     }
 
-    const updated = await db.charge.update({
-      where: { id },
-      data: { status: "PAID", paidAt: new Date(), paidByUserId: actorUserId },
-      select: { id: true, status: true, paidAt: true },
+    // Baixa no balcão percorre o mesmo caminho do webhook: mesma transação
+    // provisiona/vincula o aluno, emite link de 24h e enfileira os dois avisos.
+    const updated = await db.$transaction(async (tx) => {
+      const full = await tx.charge.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          kind: true,
+          studentId: true,
+          consentWhatsapp: true,
+          buyerName: true,
+          buyerCpf: true,
+          buyerPhone: true,
+          buyerEmail: true,
+          buyerBirthDate: true,
+          buyerAddress: true,
+          buyerAddressNumber: true,
+          buyerAddressComplement: true,
+          buyerProvince: true,
+          buyerPostalCode: true,
+          buyerCity: true,
+          buyerState: true,
+          amountCents: true,
+          method: true,
+          externalReference: true,
+          asaasPaymentId: true,
+          description: true,
+          installments: true,
+        },
+      });
+      if (!full) throw new NotFoundException("Cobrança não encontrada");
+
+      const marked = await tx.charge.update({
+        where: { id },
+        data: { status: "PAID", paidAt: new Date(), paidByUserId: actorUserId },
+        select: { id: true, status: true, paidAt: true },
+      });
+
+      const student = await this.provisioning.ensureChargeStudent(tx, full);
+      const accessUrl = student ? await this.provisioning.issueFirstAccessToken(tx, student.userId) : null;
+      await this.notifications.enqueuePaymentConfirmed({ ...full, paidAt: marked.paidAt }, tx, {
+        accessUrl,
+        student,
+      });
+
+      await this.audit.record({
+        actorUserId,
+        action: "CHARGE_MARKED_PAID",
+        entity: "Charge",
+        entityId: id,
+        before: { status: charge.status },
+        after: { status: "PAID", note: note ?? null },
+        ip,
+      });
+
+      return marked;
     });
 
-    await this.audit.record({
-      actorUserId,
-      action: "CHARGE_MARKED_PAID",
-      entity: "Charge",
-      entityId: id,
-      before: { status: charge.status },
-      after: { status: "PAID", note: note ?? null },
-      ip,
-    });
+    // Envio é assíncrono (outbox/cron); flush best-effort não bloqueia a resposta.
+    void this.notifications.processPending().catch(() => undefined);
 
     return updated;
   }

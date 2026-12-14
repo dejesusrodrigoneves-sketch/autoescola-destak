@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 import type { ChargeStatus, PrismaClient } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { NotificationsService } from "../notifications/notifications.service";
+import { PaymentProvisioningService } from "./payment-provisioning.service";
 import { refundChargeStatus, transitionCharge } from "./charge-state";
 import { sanitizeWebhookPayload, validateReceivedPayment } from "./webhook-payload";
 
@@ -87,6 +88,7 @@ export class WebhookService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly provisioning: PaymentProvisioningService,
   ) {}
 
   private db(): PrismaClient {
@@ -238,6 +240,9 @@ export class WebhookService {
       select: {
         id: true,
         status: true,
+        kind: true,
+        studentId: true,
+        consentWhatsapp: true,
         buyerName: true,
         buyerCpf: true,
         buyerPhone: true,
@@ -360,8 +365,11 @@ export class WebhookService {
         });
 
         if (transition.status === "PAID") {
-          // Outbox na MESMA transacao. O worker cron faz o envio depois.
-          await this.notifications.enqueuePaymentConfirmed(charge, tx);
+          // Provisiona/vincula aluno + emite link de 24h na MESMA transação, depois
+          // o outbox enfileira escola + aluno. Falha aqui reverte o PAID → Asaas reenvia.
+          const student = await this.provisioning.ensureChargeStudent(tx, charge);
+          const accessUrl = student ? await this.provisioning.issueFirstAccessToken(tx, student.userId) : null;
+          await this.notifications.enqueuePaymentConfirmed(charge, tx, { accessUrl, student });
         }
       }
 

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup Cursor — Autoescola Destak</title>
+
+  <!-- Fontes do Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================================
+       CURSOR DESIGN SYSTEM — Warm Parchment Editorial (Light + Dark)
+       Baseado em docs/DESIGN-fix.md
+       ============================================================================ */
+
+    :root {
+      --color-parchment: #f7f7f4;
+      --color-bone: #f2f1ed;
+      --color-linen: #e6e5e0;
+      --color-stone: #cdcdc9;
+      --color-mist: #a1a19f;
+      --color-driftwood: #84847e;
+      --color-ash: #7a7974;
+      --color-ink: #26251e;
+      --color-ember: #f54e00;
+      --color-amber: #c08532;
+      --color-forest: #34785c;
+      --color-verdant: #1f8a65;
+      --color-crimson: #cf2d56;
+
+      --font-cursorgothic: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-eb-garamond: Georgia, 'Iowan Old Style', 'Palatino Linotype', ui-serif, serif;
+      --font-berkeleymono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --text-body-sm: 14px;   --leading-body-sm: 1.5;    --tracking-body-sm: 0.14px;
+      --text-heading-sm: 22px;--leading-heading-sm: 1.3; --tracking-heading-sm: -0.11px;
+      --text-heading: 26px;   --leading-heading: 1.25;   --tracking-heading: -0.312px;
+      --text-heading-lg: 36px;--leading-heading-lg: 1.2; --tracking-heading-lg: -0.72px;
+      --text-display: 72px;   --leading-display: 1.1;    --tracking-display: -2.16px;
+
+      --page-max-width: 1300px;
+      --section-gap: 64px;
+
+      --radius-md: 4px;
+      --radius-lg: 8px;
+
+      --shadow-xl: rgba(0, 0, 0, 0.14) 0px 28px 70px 0px, rgba(0, 0, 0, 0.1) 0px 14px 32px 0px, rgba(38, 37, 30, 0.1) 0px 0px 0px 1px;
+      --shadow-subtle: rgb(205, 205, 201) 0px 0px 0px 2px;
+      --shadow-xl-2: rgba(0, 0, 0, 0.25) 0px 25px 50px -12px, rgba(0, 0, 0, 0.15) 0px 12px 24px -8px, rgba(38, 37, 30, 0.1) 0px 0px 0px 0.5px;
+    }
+
+    [data-theme="dark"] {
+      --color-parchment: #1a1a18;
+      --color-bone: #26251e;
+      --color-linen: #2d2c26;
+      --color-stone: #3d3c36;
+      --color-mist: #84847e;
+      --color-driftwood: #a1a19f;
+      --color-ash: #cdcdc9;
+      --color-ink: #f7f7f4;
+      --color-ember: #f54e00;
+      --color-amber: #d4a574;
+      --color-forest: #4db87c;
+      --color-verdant: #34d4a0;
+      --color-crimson: #e87a9a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: var(--color-parchment);
+      color: var(--color-ink);
+      font-family: var(--font-cursorgothic);
+      font-weight: 400;
+      font-size: var(--text-body-sm);
+      line-height: var(--leading-body-sm);
+      letter-spacing: var(--tracking-body-sm);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    ::selection { background-color: #8BC4F8; }
+    :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    main [id] { scroll-margin-top: 80px; }
+    a { color: inherit; text-decoration: none; }
+
+    .container-page { max-width: var(--page-max-width); margin: 0 auto; padding: 0 24px; }
+    .section-gap { padding: var(--section-gap) 0; }
+    .divider { border: 0; border-top: 1px solid var(--color-stone); margin: 48px 0; }
+
+    .eyebrow {
+      font-family: var(--font-berkeleymono);
+      font-size: 12px; line-height: 1.63;
+      text-transform: uppercase; letter-spacing: 0.004em;
+      color: var(--color-ash);
+    }
+    .h-display { font-size: clamp(40px, 7vw, var(--text-display)); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-weight: 400; }
+    .h-lg { font-size: clamp(28px, 4vw, var(--text-heading-lg)); line-height: var(--leading-heading-lg); letter-spacing: var(--tracking-heading-lg); font-weight: 400; }
+    .h { font-size: var(--text-heading); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); font-weight: 400; }
+    .h-sm { font-size: var(--text-heading-sm); line-height: var(--leading-heading-sm); letter-spacing: var(--tracking-heading-sm); font-weight: 400; }
+    .body-sm { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); color: var(--color-driftwood); }
+    .mono { font-family: var(--font-berkeleymono); }
+    .serif { font-family: var(--font-eb-garamond); }
+
+    .section-heading { display: flex; flex-direction: column; gap: 12px; }
+    .section-heading.center { align-items: center; text-align: center; }
+    .section-heading p.support { max-width: 52ch; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: var(--font-cursorgothic); font-weight: 500;
+      border-radius: var(--radius-md);
+      transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary { background: var(--color-ink); color: var(--color-parchment); border: 1px solid var(--color-ink); }
+    .btn-primary:hover { background: var(--color-driftwood); border-color: var(--color-driftwood); }
+    .btn-secondary { background: var(--color-linen); color: var(--color-ink); border: 1px solid var(--color-linen); }
+    .btn-secondary:hover { background: var(--color-stone); border-color: var(--color-stone); }
+    .btn-ghost { background: transparent; color: var(--color-ink); opacity: 0.6; border: none; padding: 6px 8px; }
+    .btn-ghost:hover { opacity: 1; text-decoration: underline; }
+    .btn-amber { background: var(--color-amber); color: #f7f7f4; border: 1px solid var(--color-amber); }
+    .btn-amber:hover { filter: brightness(1.1); }
+    .btn-forest { background: var(--color-forest); color: #f7f7f4; border: 1px solid var(--color-forest); }
+    .btn-forest:hover { filter: brightness(1.1); }
+    .btn-danger { background: var(--color-crimson); color: #f7f7f4; border: 1px solid var(--color-crimson); }
+    .btn-danger:hover { filter: brightness(1.1); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-md { padding: 8px 16px; font-size: 14px; }
+    .btn-lg { padding: 10px 20px; font-size: 16px; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: currentColor; border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid; border-radius: var(--radius-md);
+      font-family: var(--font-berkeleymono); font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.004em;
+      font-size: 12px; padding: 4px 10px;
+    }
+    .badge-default { background: var(--color-linen); color: var(--color-ink); border-color: var(--color-linen); }
+    .badge-success { background: rgba(52,120,92,0.1); color: var(--color-forest); border-color: rgba(52,120,92,0.25); }
+    .badge-warning { background: rgba(192,133,50,0.1); color: var(--color-amber); border-color: rgba(192,133,50,0.25); }
+    .badge-error { background: rgba(207,45,86,0.1); color: var(--color-crimson); border-color: rgba(207,45,86,0.25); }
+    .badge-amber { background: var(--color-amber); color: #f7f7f4; border-color: var(--color-amber); }
+    .badge-forest { background: var(--color-forest); color: #f7f7f4; border-color: var(--color-forest); }
+    .badge-sm { font-size: 11px; padding: 2px 8px; }
+    .badge-lg { font-size: 13px; padding: 6px 12px; }
+
+    /* ===== CARDS ===== */
+    .card {
+      border: 1px solid var(--color-stone);
+      border-radius: var(--radius-md);
+      background: var(--color-bone);
+      box-shadow: var(--shadow-xl);
+      padding: 24px;
+      transition: box-shadow 200ms ease;
+    }
+    .card-elevated { background: var(--color-linen); border-color: var(--color-linen); }
+    .card-hoverable:hover { box-shadow: var(--shadow-xl-2); }
+    .card-flat { box-shadow: none; }
+
+    /* ===== FORM ===== */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 14px; font-weight: 500; color: var(--color-ink); }
+    .input {
+      width: 100%;
+      border: 1px solid var(--color-stone);
+      border-radius: var(--radius-md);
+      background: var(--color-bone);
+      color: var(--color-ink);
+      padding: 10px 12px;
+      font-family: var(--font-cursorgothic);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 150ms, box-shadow 150ms;
+    }
+    .input::placeholder { color: var(--color-mist); }
+    .input:hover { border-color: var(--color-ash); }
+    .input:focus { border-color: var(--color-ink); box-shadow: 0 0 0 2px var(--color-parchment), 0 0 0 4px var(--color-ink); }
+    .input.error { border-color: var(--color-crimson); }
+    textarea.input { resize: vertical; min-height: 100px; }
+    select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a7974' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+    .error-text { font-size: 13px; color: var(--color-crimson); }
+    .hint-text { font-size: 13px; color: var(--color-mist); }
+
+    .terminal-input { display: flex; align-items: center; gap: 8px; border: 1px solid var(--color-stone); border-radius: var(--radius-md); background: var(--color-bone); padding: 10px 12px; }
+    .terminal-input .prompt { font-family: var(--font-berkeleymono); font-size: 14px; color: var(--color-ash); }
+    .terminal-input input { flex: 1; background: transparent; border: none; outline: none; color: var(--color-ink); font-family: var(--font-berkeleymono); font-size: 14px; }
+
+    .check-row { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+    .check-row input[type="checkbox"], .check-row input[type="radio"] {
+      width: 16px; height: 16px; margin-top: 2px; accent-color: var(--color-ink); cursor: pointer;
+    }
+    .check-row span { font-size: 14px; color: var(--color-driftwood); }
+    .check-row a { color: var(--color-ember); text-decoration: underline; }
+
+    /* ===== WINDOW FRAME ===== */
+    .window-frame { border: 1px solid var(--color-stone); border-radius: var(--radius-md); background: var(--color-linen); box-shadow: var(--shadow-xl); overflow: hidden; }
+    .window-chrome { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--color-stone); }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .window-dot.red { background: rgba(207,45,86,0.7); }
+    .window-dot.amber { background: rgba(192,133,50,0.7); }
+    .window-dot.forest { background: rgba(52,120,92,0.7); }
+    .window-title { flex: 1; text-align: center; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; color: var(--color-ash); }
+    .window-tabs { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--color-stone); overflow-x: auto; }
+    .window-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; font-family: var(--font-berkeleymono); font-size: 12px;
+      color: var(--color-ash); border-radius: var(--radius-md);
+      border: none; background: transparent; cursor: pointer; white-space: nowrap;
+    }
+    .window-tab.active { color: var(--color-ink); border-bottom: 2px solid var(--color-ink); }
+    .window-content { padding: 16px; font-family: var(--font-berkeleymono); font-size: 13px; color: var(--color-ink); background: var(--color-bone); }
+    .window-content pre { white-space: pre-wrap; word-break: break-word; color: var(--color-driftwood); }
+    .win-comment { color: var(--color-ash); }
+    .win-kw { color: var(--color-ember); }
+    .win-str { color: var(--color-forest); }
+    .win-fn { color: var(--color-amber); }
+
+    /* ===== TRUST STRIP ===== */
+    .trust-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; padding: 32px 0; }
+    .trust-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 24px; border-radius: 9999px;
+      background: var(--color-linen); color: var(--color-ink); opacity: 0.6;
+      font-weight: 500; font-size: 14px;
+      transition: all 150ms;
+    }
+    .trust-logo:hover { opacity: 1; background: var(--color-stone); }
+
+    /* ===== HEADER / FOOTER ===== */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: 52px;
+      background: transparent; transition: background 200ms, box-shadow 200ms;
+    }
+    .site-header.scrolled { background: color-mix(in srgb, var(--color-parchment) 95%, transparent); backdrop-filter: blur(20px); box-shadow: var(--shadow-subtle); }
+    .header-inner { display: flex; align-items: center; height: 100%; gap: 24px; }
+    .brand { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+    .brand-name { font-weight: 500; font-size: 14px; }
+    .nav-center { display: none; margin: 0 auto; gap: 32px; }
+    @media (min-width: 1024px) { .nav-center { display: flex; } }
+    .nav-link { font-size: 14px; font-weight: 500; color: var(--color-ink); opacity: 0.6; transition: opacity 150ms; }
+    .nav-link:hover { opacity: 1; }
+    .header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; flex-shrink: 0; }
+    @media (min-width: 1024px) { .header-actions { margin-left: 0; } }
+
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: var(--radius-md);
+      border: 1px solid var(--color-stone); background: var(--color-bone);
+      color: var(--color-ink); font-family: var(--font-berkeleymono); font-size: 12px;
+      cursor: pointer; transition: all 150ms;
+    }
+    .theme-toggle:hover { background: var(--color-linen); }
+
+    .site-footer { border-top: 1px solid var(--color-stone); background: var(--color-parchment); }
+    .footer-grid { display: grid; gap: 48px; padding: 64px 0; }
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; } }
+    .footer-col h4 { font-size: 14px; font-weight: 500; color: var(--color-ink); margin-bottom: 16px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-col a { font-family: var(--font-berkeleymono); font-size: 13px; color: var(--color-ash); transition: color 150ms; }
+    .footer-col a:hover { color: var(--color-ink); }
+    .footer-bottom { border-top: 1px solid var(--color-stone); padding: 24px 0; font-size: 13px; color: var(--color-ash); }
+
+    /* ===== LAYOUT HELPERS ===== */
+    .grid-2 { display: grid; gap: 24px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-3 { display: grid; gap: 24px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .grid-4 { display: grid; gap: 24px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .flex-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .stack { display: flex; flex-direction: column; }
+    .gap-4 { gap: 16px; } .gap-6 { gap: 24px; } .gap-8 { gap: 32px; }
+    .mt-2 { margin-top: 8px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; } .mt-12 { margin-top: 48px; }
+    .mb-6 { margin-bottom: 24px; }
+    .text-mist { color: var(--color-mist); }
+    .text-ash { color: var(--color-ash); }
+    .text-ember { color: var(--color-ember); }
+    .text-forest { color: var(--color-forest); }
+    .text-amber { color: var(--color-amber); }
+    .text-crimson { color: var(--color-crimson); }
+    .max-w-md { max-width: 28rem; margin-left: auto; margin-right: auto; }
+    .max-w-2xl { max-width: 42rem; margin-left: auto; margin-right: auto; }
+
+    /* ===== SWATCHES ===== */
+    .swatch-split { height: 96px; width: 100%; border-radius: var(--radius-md); border: 1px solid var(--color-stone); display: flex; }
+    .swatch-half { flex: 1; }
+    .swatch-meta { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+    .swatch-hex { font-family: var(--font-berkeleymono); font-size: 11px; color: var(--color-mist); background: var(--color-linen); border-radius: var(--radius-md); padding: 2px 8px; }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--color-stone); border-radius: var(--radius-md); background: var(--color-bone); box-shadow: var(--shadow-xl); }
+    table.data { width: 100%; border-collapse: collapse; text-align: left; }
+    table.data thead { background: var(--color-linen); }
+    table.data th { padding: 16px; font-family: var(--font-berkeleymono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.004em; color: var(--color-ash); border-bottom: 1px solid var(--color-stone); }
+    table.data td { padding: 16px; font-size: 14px; border-bottom: 1px solid var(--color-stone); }
+    table.data tbody tr:last-child td { border-bottom: none; }
+    table.data tbody tr { transition: background 150ms; }
+    table.data tbody tr:hover { background: var(--color-linen); }
+    table.data td.name { font-family: var(--font-eb-garamond); color: var(--color-ink); }
+    table.data td.cpf { font-family: var(--font-berkeleymono); color: var(--color-driftwood); }
+
+    /* ===== TABS ===== */
+    .tabs-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--color-stone); padding: 0 16px; overflow-x: auto; }
+    .tab-btn {
+      padding: 12px 16px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.004em;
+      color: var(--color-mist); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: all 150ms;
+    }
+    .tab-btn:hover { color: var(--color-driftwood); border-bottom-color: var(--color-stone); }
+    .tab-btn.active { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+
+    /* ===== TOASTS ===== */
+    .toast { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--color-stone); border-left-width: 4px; border-radius: var(--radius-md); background: var(--color-bone); box-shadow: var(--shadow-xl); }
+    .toast-success { border-left-color: var(--color-forest); }
+    .toast-info { border-left-color: var(--color-ink); }
+    .toast-error { border-left-color: var(--color-crimson); }
+    .toast strong { display: block; font-size: 14px; color: var(--color-ink); margin-bottom: 2px; }
+    .toast p { font-size: 13px; color: var(--color-driftwood); }
+
+    /* ===== HERO ===== */
+    .hero { border: 1px solid var(--color-stone); border-radius: var(--radius-md); background: var(--color-bone); box-shadow: var(--shadow-xl); overflow: hidden; }
+    .hero-inner { display: grid; gap: 48px; padding: clamp(32px, 5vw, 64px); }
+    @media (min-width: 1024px) { .hero-inner { grid-template-columns: 1.4fr 0.6fr; align-items: start; } }
+    .hero-outline { color: transparent; -webkit-text-stroke: 1px var(--color-ink); }
+
+    .feature-split { display: grid; gap: 48px; }
+    @media (min-width: 1024px) { .feature-split { grid-template-columns: 0.4fr 0.6fr; align-items: start; } }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-head { padding: 8px 4px; border-radius: var(--radius-md); background: var(--color-linen); color: var(--color-ash); font-family: var(--font-berkeleymono); font-size: 11px; text-align: center; }
+    .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--color-linen); color: var(--color-driftwood); font-family: var(--font-berkeleymono); font-size: 12px; cursor: pointer; transition: background 150ms; }
+    .cal-day:hover { background: var(--color-stone); }
+    .cal-day.selected { background: var(--color-ink); color: var(--color-parchment); }
+
+    .stat-card { text-align: center; padding: 16px; }
+    .stat-num { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+
+    .plan-badge-top { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); }
+    .price-big { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; }
+    .includes li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-driftwood); list-style: none; }
+
+    fieldset.form-section { border: none; border-top: 1px solid var(--color-stone); padding-top: 16px; }
+    fieldset.form-section legend { font-family: var(--font-berkeleymono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.004em; color: var(--color-ash); padding-right: 12px; }
+
+    .modal-preview { max-width: 28rem; border-radius: var(--radius-lg); }
+
+    .back-to-top { position: fixed; bottom: 24px; right: 24px; z-index: 40; }
+  </style>
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="container-page header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-name">Destak</span>
+        <span class="eyebrow">Autoescola</span>
+      </a>
+      <nav class="nav-center" aria-label="Seções do mockup">
+        <a class="nav-link" href="#tokens">Tokens</a>
+        <a class="nav-link" href="#primitives">Primitives</a>
+        <a class="nav-link" href="#layout">Layout</a>
+        <a class="nav-link" href="#landing">Landing</a>
+        <a class="nav-link" href="#pages">Pages</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema claro/escuro">
+          <span id="themeIcon">🌙</span><span id="themeLabel">Dark</span>
+        </button>
+        <button class="btn btn-ghost btn-sm">Entrar</button>
+        <button class="btn btn-primary btn-sm">Quero minha CNH</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" style="padding-top: 52px;">
+
+    <!-- ============ SEÇÃO 1: TOKENS ============ -->
+    <section id="tokens" class="container-page section-gap">
+      <div class="section-heading center">
+        <p class="eyebrow">Foundation</p>
+        <h1 class="h-display">Tokens de Cor</h1>
+        <p class="support body-sm">Paleta warm parchment: cream canvas, ink text, ember/amber/forest accents. Sem pure white/black. Dark mode via inversão semântica. Cada swatch mostra light (esquerda) e dark (direita).</p>
+      </div>
+
+      <div class="grid-4 mt-12" id="swatches"></div>
+
+      <div class="card card-elevated mt-6">
+        <p class="eyebrow mb-6">Tipografia — Hierarquia (peso 400 sempre)</p>
+        <div class="stack gap-6">
+          <div><span class="eyebrow">display · 72px · tracking -2.16px</span><p class="h-display" style="font-size:48px;">Sua CNH sem complicação</p></div>
+          <div><span class="eyebrow">heading-lg · 36px</span><p class="h-lg">Planos para cada objetivo</p></div>
+          <div><span class="eyebrow">heading · 26px</span><p class="h">Agendamento inteligente</p></div>
+          <div><span class="eyebrow">heading-sm · 22px</span><p class="h-sm">Aulas práticas com veículos novos</p></div>
+          <div><span class="eyebrow">body · 14px</span><p class="body-sm">Texto corrido em Inter weight 400, a autoridade vem da contenção e do letter-tightening, nunca do peso bold.</p></div>
+          <div><span class="eyebrow">editorial · Georgia</span><p class="serif body-sm" style="font-size:16px;">Prosa editorial em EB Garamond (Georgia como substituto) para subheadings literários.</p></div>
+          <div><span class="eyebrow">code · JetBrains Mono</span><p class="mono body-sm">$ asaas payments create --billing-type PIX</p></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider container-page" />
+
+    <!-- ============ SEÇÃO 2: PRIMITIVES ============ -->
+    <section id="primitives" class="container-page section-gap">
+      <div class="section-heading center">
+        <p class="eyebrow">Primitives</p>
+        <h2 class="h-display">Componentes Base</h2>
+        <p class="support body-sm">Botões, badges, cards, inputs, terminal input, checkboxes e radios — todos os estados.</p>
+      </div>
+
+      <div class="stack gap-8 mt-12">
+        <div>
+          <h3 class="eyebrow mb-6">Botões</h3>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-md">Primary (Ink)</button>
+            <button class="btn btn-secondary btn-md">Secondary (Linen)</button>
+            <button class="btn btn-ghost btn-md">Ghost</button>
+            <button class="btn btn-amber btn-md">Amber Action</button>
+            <button class="btn btn-forest btn-md">Forest Action</button>
+            <button class="btn btn-primary btn-md" disabled>Disabled</button>
+            <button class="btn btn-primary btn-md"><span class="spinner"></span> Loading...</button>
+          </div>
+          <p class="hint-text mt-4">Ember (#f54e00) é NUNCA fundo de botão — apenas acento de texto/link.</p>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Badges</h3>
+          <div class="flex-row">
+            <span class="badge badge-default">Default</span>
+            <span class="badge badge-success">Success</span>
+            <span class="badge badge-warning">Warning</span>
+            <span class="badge badge-error">Error</span>
+            <span class="badge badge-amber">Amber</span>
+            <span class="badge badge-forest">Forest</span>
+            <span class="badge badge-default badge-sm">Small</span>
+            <span class="badge badge-success badge-lg">Large</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Cards (Bone + warm shadow)</h3>
+          <div class="grid-3">
+            <div class="card stack gap-4">
+              <h4 class="h">Card Padrão</h4>
+              <p class="body-sm">Superfície Bone com shadow-xl warm. Radius 4px. Padding 24px.</p>
+              <div><button class="btn btn-ghost btn-sm">Ação →</button></div>
+            </div>
+            <div class="card card-elevated stack gap-4">
+              <h4 class="h">Card Elevado (Linen)</h4>
+              <p class="body-sm">Superfície Linen para conteúdo de maior destaque.</p>
+              <div><button class="btn btn-secondary btn-sm">Ação</button></div>
+            </div>
+            <div class="card card-hoverable stack gap-4">
+              <h4 class="h">Card Hoverable</h4>
+              <p class="body-sm">Hover eleva para shadow-xl-2. Use para features clicáveis.</p>
+              <div><button class="btn btn-primary btn-sm">Selecionar</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Inputs de Formulário</h3>
+          <div class="grid-2">
+            <div class="field"><label>E-mail</label><input class="input" type="email" placeholder="voce@exemplo.com" /></div>
+            <div class="field"><label>CPF</label><input class="input error" type="text" value="123" /><span class="error-text">CPF inválido</span></div>
+            <div class="field" style="grid-column: 1 / -1;"><label>Mensagem</label><textarea class="input" rows="3" placeholder="Escreva aqui..."></textarea></div>
+            <div class="field"><label>Estado</label><select class="input"><option value="">Selecione</option><option>SP — São Paulo</option><option>RJ — Rio de Janeiro</option><option>MG — Minas Gerais</option></select></div>
+            <div class="field"><label>Sem permissão</label><input class="input" placeholder="Desabilitado" disabled /></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Terminal Input (CLI)</h3>
+          <div class="stack gap-4 max-w-2xl">
+            <div class="terminal-input"><span class="prompt">$</span><input placeholder="destak matricular --plano ab" /></div>
+            <div class="terminal-input"><span class="prompt">&gt;</span><input placeholder="confirmar pagamento" /></div>
+            <div class="card card-elevated mono" style="font-size:13px;">
+              <div class="text-ash">$ destak matricular --plano ab</div>
+              <div class="text-forest mt-2">✓ Matrícula criada · protocolo destak-9f3a1c</div>
+              <div class="text-amber mt-2">→ Pague com <span class="text-ember">PIX</span> para confirmar agora</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Checkboxes &amp; Radios</h3>
+          <div class="flex-row" style="align-items: flex-start; gap: 48px;">
+            <div class="stack gap-4">
+              <label class="check-row"><input type="checkbox" /><span>Aceito os termos</span></label>
+              <label class="check-row"><input type="checkbox" checked /><span>Receber novidades</span></label>
+              <label class="check-row" style="opacity:.5"><input type="checkbox" disabled /><span>Desabilitado</span></label>
+            </div>
+            <div class="stack gap-4">
+              <label class="check-row"><input type="radio" name="demo-plan" /><span>Básico</span></label>
+              <label class="check-row"><input type="radio" name="demo-plan" checked /><span>Profissional</span></label>
+              <label class="check-row"><input type="radio" name="demo-plan" /><span>Enterprise</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider container-page" />
+
+    <!-- ============ SEÇÃO 3: LAYOUT ============ -->
+    <section id="layout" class="container-page section-gap">
+      <div class="section-heading center">
+        <p class="eyebrow">Layout Chrome</p>
+        <h2 class="h-display">WindowFrame &amp; Trust Strip</h2>
+        <p class="support body-sm">O Header e Footer desta página JÁ usam o chrome Cursor (role o scroll para ver o header ganhar backdrop-blur). Abaixo, o WindowFrame reutilizável e o Trust Strip.</p>
+      </div>
+
+      <div class="stack gap-8 mt-12">
+        <div>
+          <h3 class="eyebrow mb-6">WindowFrame — componente reutilizável (macOS chrome)</h3>
+          <div class="window-frame">
+            <div class="window-chrome">
+              <div class="window-dots"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot forest"></span></div>
+              <div class="window-title">checkout.service.ts — Autoescola Destak</div>
+              <div style="width: 52px;"></div>
+            </div>
+            <div class="window-tabs">
+              <button class="window-tab active">checkout.service.ts</button>
+              <button class="window-tab">webhook.service.ts</button>
+              <button class="window-tab">notifications.service.ts</button>
+            </div>
+            <div class="window-content">
+<pre><span class="win-comment">// Checkout cria a cobrança com nascimento + endereço (Fase 5)</span>
+<span class="win-kw">const</span> customer = <span class="win-kw">await</span> <span class="win-fn">this.asaas.createCustomer</span>({
+  name: current.buyerName,
+  cpfCnpj: current.buyerCpf,
+  birthDate: <span class="win-str">"1990-04-12"</span>,
+  address: <span class="win-str">"Rua das Flores"</span>,
+  postalCode: <span class="win-str">"22000000"</span>,
+});</pre>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="eyebrow mb-6">Trust Strip — logo tiles (pills Linen)</h3>
+          <div class="trust-strip">
+            <a class="trust-logo" href="#">DETRAN-RJ</a>
+            <a class="trust-logo" href="#">Renave</a>
+            <a class="trust-logo" href="#">Asaas</a>
+            <a class="trust-logo" href="#">Evolution API</a>
+            <a class="trust-logo" href="#">Supabase</a>
+            <a class="trust-logo" href="#">Railway</a>
+            <a class="trust-logo" href="#">Cloudflare</a>
+            <a class="trust-logo" href="#">LGPD Ready</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider container-page" />
+
+    <!-- ============ SEÇÃO 4: LANDING ============ -->
+    <section id="landing" class="container-page section-gap">
+      <div class="section-heading center">
+        <p class="eyebrow">Landing Core</p>
+        <h2 class="h-display">Hero + Features + Planos</h2>
+        <p class="support body-sm">Hero asymmetric (headline 72px weight 400), feature split 40/60 com WindowFrame, product cards em grade responsiva.</p>
+      </div>
+
+      <div class="stack gap-8 mt-12">
+        <!-- HERO -->
+        <div class="hero">
+          <div class="hero-inner">
+            <div class="stack gap-6">
+              <p class="eyebrow">Autoescola Destak · RJ</p>
+              <h3 class="h-display">Sua CNH<br /><span class="hero-outline">sem complicação</span></h3>
+              <p class="body-sm" style="font-size:16px; max-width: 52ch;">Aulas práticas e teóricas com instrutores credenciados, veículos novos e agendamento 100% online. Pagamento confirmado cai direto no seu WhatsApp.</p>
+              <div class="flex-row">
+                <button class="btn btn-primary btn-lg">Quero minha CNH</button>
+                <button class="btn btn-secondary btn-lg">Ver planos →</button>
+              </div>
+              <p class="hint-text">Cancelamento grátis até 24h antes · Suporte 7 dias por semana</p>
+            </div>
+            <div class="window-frame">
+              <div class="window-chrome">
+                <div class="window-dots"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot forest"></span></div>
+                <div class="window-title">Dashboard — Destak</div>
+                <div style="width: 52px;"></div>
+              </div>
+              <div class="window-content">
+                <div class="grid-3" style="gap: 12px;">
+                  <div class="card card-flat stat-card"><p class="stat-num">247</p><p class="eyebrow">Alunos ativos</p></div>
+                  <div class="card card-flat stat-card"><p class="stat-num">1.2k</p><p class="eyebrow">Aulas/mês</p></div>
+                  <div class="card card-flat stat-card"><p class="stat-num">98%</p><p class="eyebrow">Aprovação</p></div>
+                </div>
+                <div class="card card-elevated mt-4" style="font-size: 12px;">
+                  <div class="text-ash">$ webhook PAYMENT_RECEIVED</div>
+                  <div class="text-forest mt-2">✓ charge-1 → PAID</div>
+                  <div class="text-amber mt-2">→ WhatsApp escola enviado (SIMULATED→SENT)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEATURE SPLIT -->
+        <div class="feature-split">
+          <div class="stack gap-6">
+            <p class="eyebrow">Feature</p>
+            <h3 class="h-lg">Agendamento inteligente</h3>
+            <p class="body-sm">A plataforma sugere os melhores horários baseados na sua disponibilidade. Menos tempo esperando, mais tempo dirigindo.</p>
+            <ul class="stack gap-4 includes">
+              <li><span class="text-forest">✓</span> Agenda do instrutor sincronizada</li>
+              <li><span class="text-forest">✓</span> Notificação no WhatsApp 30min antes</li>
+              <li><span class="text-forest">✓</span> Reagendamento em 1 clique</li>
+            </ul>
+            <div><button class="btn btn-secondary btn-md">Saiba mais →</button></div>
+          </div>
+          <div class="window-frame">
+            <div class="window-chrome">
+              <div class="window-dots"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot forest"></span></div>
+              <div class="window-title">Agenda — Dezembro</div>
+              <div style="width: 52px;"></div>
+            </div>
+            <div class="window-content">
+              <div class="cal-grid">
+                <div class="cal-head">Dom</div><div class="cal-head">Seg</div><div class="cal-head">Ter</div><div class="cal-head">Qua</div><div class="cal-head">Qui</div><div class="cal-head">Sex</div><div class="cal-head">Sáb</div>
+                <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day selected">4</div><div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div>
+                <div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day selected">13</div><div class="cal-day">14</div>
+                <div class="cal-day">15</div><div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div><div class="cal-day">21</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLANOS -->
+        <div>
+          <h3 class="eyebrow mb-6">Product Cards — planos</h3>
+          <div class="grid-4">
+            <div class="card card-hoverable stack gap-4 relative">
+              <span class="badge badge-forest badge-sm plan-badge-top">Mais escolhido</span>
+              <span class="badge badge-default">Iniciante</span>
+              <h4 class="h-sm">Primeira Habilitação A/B</h4>
+              <div><p class="price-big">R$ 2.490</p><p class="hint-text mt-1">Cartão em até 12x</p></div>
+              <ul class="stack gap-4 includes">
+                <li><span class="text-forest">✓</span> 20 aulas práticas</li>
+                <li><span class="text-forest">✓</span> Teoria online</li>
+                <li><span class="text-forest">✓</span> Exame médico incluso</li>
+                <li><span class="text-forest">✓</span> App de agendamento</li>
+              </ul>
+              <button class="btn btn-primary btn-md btn-block">Quero este plano</button>
+            </div>
+            <div class="card card-hoverable stack gap-4">
+              <span class="badge badge-default">Moto</span>
+              <h4 class="h-sm">Categoria A</h4>
+              <div><p class="price-big">R$ 1.890</p><p class="hint-text mt-1">Cartão em até 10x</p></div>
+              <ul class="stack gap-4 includes">
+                <li><span class="text-forest">✓</span> 15 aulas práticas</li>
+                <li><span class="text-forest">✓</span> Circuito fechado</li>
+                <li><span class="text-forest">✓</span> Motocicleta fornecida</li>
+                <li><span class="text-forest">✓</span> Capacete emprestado</li>
+              </ul>
+              <button class="btn btn-secondary btn-md btn-block">Escolher este plano</button>
+            </div>
+            <div class="card card-hoverable stack gap-4">
+              <span class="badge badge-default">Carro</span>
+              <h4 class="h-sm">Categoria B</h4>
+              <div><p class="price-big">R$ 1.990</p><p class="hint-text mt-1">Cartão em até 10x</p></div>
+              <ul class="stack gap-4 includes">
+                <li><span class="text-forest">✓</span> 15 aulas práticas</li>
+                <li><span class="text-forest">✓</span> Veículo com ar</li>
+                <li><span class="text-forest">✓</span> Rotas variadas</li>
+                <li><span class="text-forest">✓</span> Simulado de prova</li>
+              </ul>
+              <button class="btn btn-secondary btn-md btn-block">Escolher este plano</button>
+            </div>
+            <div class="card card-hoverable stack gap-4">
+              <span class="badge badge-default">Adição</span>
+              <h4 class="h-sm">Adição Categoria A</h4>
+              <div><p class="price-big">R$ 990</p><p class="hint-text mt-1">Cartão em até 6x</p></div>
+              <ul class="stack gap-4 includes">
+                <li><span class="text-forest">✓</span> 10 aulas práticas</li>
+                <li><span class="text-forest">✓</span> Aproveitamento teórico</li>
+                <li><span class="text-forest">✓</span> Veículo incluso</li>
+                <li><span class="text-forest">✓</span> Agendamento prioritário</li>
+              </ul>
+              <button class="btn btn-secondary btn-md btn-block">Escolher este plano</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider container-page" />
+
+    <!-- ============ SEÇÃO 5: PAGES ============ -->
+    <section id="pages" class="container-page section-gap">
+      <div class="section-heading center">
+        <p class="eyebrow">Pages Preview</p>
+        <h2 class="h-display">Checkout · Login · Admin</h2>
+        <p class="support body-sm">Checkout com todos os campos reais (nascimento + endereço completo), login editorial, tabela admin com dados em Georgia e modal de confirmação.</p>
+      </div>
+
+      <div class="stack gap-8 mt-12">
+        <!-- CHECKOUT -->
+        <div>
+          <h3 class="eyebrow mb-6">Checkout — formulário completo</h3>
+          <form class="card max-w-2xl stack gap-6" onsubmit="return false;">
+            <h4 class="h">Finalizar matrícula</h4>
+            <div class="grid-2">
+              <div class="field"><label>Nome completo *</label><input class="input" placeholder="João da Silva" required /></div>
+              <div class="field"><label>CPF *</label><input class="input" placeholder="000.000.000-00" required /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>WhatsApp *</label><input class="input" type="tel" placeholder="(21) 99999-9999" required /></div>
+              <div class="field"><label>E-mail</label><input class="input" type="email" placeholder="joao@email.com" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Data de nascimento *</label><input class="input" type="date" required /></div>
+              <div class="field"><label>CEP *</label><input class="input" placeholder="22000-000" required /></div>
+            </div>
+            <div class="field"><label>Rua / logradouro *</label><input class="input" placeholder="Rua das Flores" required /></div>
+            <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+              <div class="field"><label>Número *</label><input class="input" placeholder="123" required /></div>
+              <div class="field"><label>Complemento</label><input class="input" placeholder="Apto 45" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Bairro *</label><input class="input" placeholder="Copacabana" required /></div>
+              <div class="field"><label>Cidade *</label><input class="input" placeholder="Rio de Janeiro" required /></div>
+            </div>
+            <div class="field"><label>UF *</label><select class="input"><option value="">Selecione</option><option>RJ</option><option>SP</option><option>MG</option><option>RS</option></select></div>
+
+            <fieldset class="form-section">
+              <legend>Forma de pagamento</legend>
+              <div class="flex-row" style="margin-top: 12px;">
+                <label class="check-row"><input type="radio" name="method" checked /><span>Pix — aprova na hora</span></label>
+                <label class="check-row"><input type="radio" name="method" /><span>Boleto — vence em 3 dias</span></label>
+                <label class="check-row"><input type="radio" name="method" /><span>Cartão — página segura Asaas</span></label>
+              </div>
+            </fieldset>
+
+            <label class="check-row">
+              <input type="checkbox" required />
+              <span>Li e aceito os <a href="#">Termos de Uso</a> e a <a href="#">Política de Privacidade</a>. Seus dados são usados apenas para processar a matrícula (LGPD Art. 7º).</span>
+            </label>
+
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Confirmar matrícula — R$ 2.490</button>
+          </form>
+        </div>
+
+        <!-- LOGIN -->
+        <div>
+          <h3 class="eyebrow mb-6">Login — editorial</h3>
+          <div class="card max-w-md stack gap-6" style="text-align:center;">
+            <div>
+              <h4 class="h-lg">Bem-vindo de volta</h4>
+              <p class="serif body-sm mt-2">Digite suas credenciais para acessar sua conta.</p>
+            </div>
+            <form class="stack gap-4" style="text-align:left;" onsubmit="return false;">
+              <div class="field"><label>E-mail</label><input class="input" type="email" placeholder="voce@exemplo.com" /></div>
+              <div class="field"><label>Senha</label><input class="input" type="password" placeholder="••••••••" /></div>
+              <label class="check-row"><input type="checkbox" /><span>Lembrar-me</span></label>
+              <button class="btn btn-primary btn-md btn-block" type="submit">Entrar</button>
+              <p class="hint-text" style="text-align:center;">Não tem conta? <a class="text-ember" href="#">Cadastre-se</a></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- ADMIN -->
+        <div>
+          <h3 class="eyebrow mb-6">Admin — tabela + modal</h3>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr><th>Nome</th><th>CPF</th><th>Plano</th><th>Status</th><th>Ações</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="name">João da Silva</td><td class="cpf">123.456.789-00</td><td>Primeira Habilitação A/B</td>
+                  <td><span class="badge badge-success">Ativo</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+                </tr>
+                <tr>
+                  <td class="name">Maria Santos</td><td class="cpf">987.654.321-00</td><td>Categoria A</td>
+                  <td><span class="badge badge-warning">Pendente</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+                </tr>
+                <tr>
+                  <td class="name">Pedro Oliveira</td><td class="cpf">456.789.123-00</td><td>Categoria B</td>
+                  <td><span class="badge badge-default">Concluído</span></td>
+                  <td><button class="btn btn-ghost btn-sm">Ver</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card modal-preview mt-6 stack gap-4">
+            <div>
+              <h4 class="h">Cancelar matrícula</h4>
+              <p class="body-sm mt-2">Tem certeza? Esta ação não pode ser desfeita. O aluno perderá acesso às aulas agendadas.</p>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:12px; border-top:1px solid var(--color-stone); padding-top:16px;">
+              <button class="btn btn-ghost btn-md">Cancelar</button>
+              <button class="btn btn-danger btn-md">Confirmar exclusão</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div>
+          <h3 class="eyebrow mb-6">Tabs (admin shell)</h3>
+          <div class="card" style="padding:0;">
+            <div class="tabs-nav">
+              <button class="tab-btn active">Visão geral</button>
+              <button class="tab-btn">Alunos</button>
+              <button class="tab-btn">Aulas</button>
+              <button class="tab-btn">Financeiro</button>
+              <button class="tab-btn">Configurações</button>
+            </div>
+            <div style="padding: 24px;"><p class="body-sm">Conteúdo da aba ativa — métricas, gráficos, atividade recente.</p></div>
+          </div>
+        </div>
+
+        <!-- TOASTS -->
+        <div>
+          <h3 class="eyebrow mb-6">Toasts</h3>
+          <div class="stack gap-4 max-w-md">
+            <div class="toast toast-success"><span class="text-forest">✓</span><div><strong>Sucesso</strong><p>Matrícula confirmada com sucesso.</p></div></div>
+            <div class="toast toast-info"><span>ℹ</span><div><strong>Informação</strong><p>Nova aula agendada para amanhã às 14h.</p></div></div>
+            <div class="toast toast-error"><span class="text-crimson">✕</span><div><strong>Erro</strong><p>Falha ao processar pagamento. Tente novamente.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container-page footer-grid">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom: 24px;"><span class="brand-name">Destak</span><span class="eyebrow">Autoescola</span></div>
+        <p class="body-sm" style="max-width: 30ch;">Autoescola Destak Ltda · CNPJ 00.000.000/0001-00 · Credenciamento DETRAN-RJ</p>
+        <p class="mono body-sm mt-4">Av. exemplo, 123 — Rio de Janeiro/RJ<br />(21) 99999-9999 · contato@destak.com.br</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produto</h4>
+        <ul><li><a href="#landing">Planos</a></li><li><a href="#pages">Checkout</a></li><li><a href="#layout">WindowFrame</a></li><li><a href="#tokens">Design tokens</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Empresa</h4>
+        <ul><li><a href="#">Sobre</a></li><li><a href="#">Carreiras</a></li><li><a href="#">Imprensa</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul><li><a href="#">Privacidade</a></li><li><a href="#">Termos</a></li><li><a href="#">Cookies</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><div class="container-page">© 2026 Autoescola Destak — mockup Cursor design system</div></div>
+  </footer>
+
+  <script>
+    // ===== Swatches gerados dinamicamente =====
+    const COLORS = [
+      { name: "Parchment", light: "#f7f7f4", dark: "#1a1a18", token: "--color-parchment", role: "Canvas" },
+      { name: "Bone", light: "#f2f1ed", dark: "#26251e", token: "--color-bone", role: "Card surface" },
+      { name: "Linen", light: "#e6e5e0", dark: "#2d2c26", token: "--color-linen", role: "Elevated / secondary btn" },
+      { name: "Stone", light: "#cdcdc9", dark: "#3d3c36", token: "--color-stone", role: "Hairline borders" },
+      { name: "Mist", light: "#a1a19f", dark: "#84847e", token: "--color-mist", role: "Tertiary text" },
+      { name: "Driftwood", light: "#84847e", dark: "#a1a19f", token: "--color-driftwood", role: "Secondary body" },
+      { name: "Ash", light: "#7a7974", dark: "#cdcdc9", token: "--color-ash", role: "Icons / muted labels" },
+      { name: "Ink", light: "#26251e", dark: "#f7f7f4", token: "--color-ink", role: "Primary text / btn bg" },
+      { name: "Ember", light: "#f54e00", dark: "#f54e00", token: "--color-ember", role: "Link accent (TEXT ONLY)" },
+      { name: "Amber", light: "#c08532", dark: "#d4a574", token: "--color-amber", role: "Warm action" },
+      { name: "Forest", light: "#34785c", dark: "#4db87c", token: "--color-forest", role: "Success action" },
+      { name: "Crimson", light: "#cf2d56", dark: "#e87a9a", token: "--color-crimson", role: "Error accent" },
+    ];
+
+    document.getElementById("swatches").innerHTML = COLORS.map((c) => `
+      <div class="card">
+        <div class="swatch-split">
+          <div class="swatch-half" style="background:${c.light}"></div>
+          <div class="swatch-half" style="background:${c.dark}"></div>
+        </div>
+        <div class="swatch-meta">
+          <span class="mono" style="font-size:11px;color:var(--color-mist);">${c.token}</span>
+          <strong style="font-size:16px;font-weight:500;">${c.name}</strong>
+          <span class="hint-text">${c.role}</span>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <span class="swatch-hex">L ${c.light}</span>
+            <span class="swatch-hex">D ${c.dark}</span>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    // ===== Theme toggle (sol/lua) =====
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("themeToggle");
+    const icon = document.getElementById("themeIcon");
+    const label = document.getElementById("themeLabel");
+
+    function applyTheme(t) {
+      root.setAttribute("data-theme", t);
+      icon.textContent = t === "light" ? "🌙" : "☀️";
+      label.textContent = t === "light" ? "Dark" : "Light";
+    }
+
+    const saved = localStorage.getItem("mockup-cursor-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved ?? (prefersDark ? "dark" : "light"));
+
+    toggleBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      localStorage.setItem("mockup-cursor-theme", next);
+      applyTheme(next);
+    });
+
+    // ===== Header scrolled state =====
+    const header = document.getElementById("siteHeader");
+    addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+    // ===== Tabs demo (visual only) =====
+    document.querySelectorAll(".tabs-nav, .window-tabs").forEach((nav) => {
+      nav.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn, .window-tab");
+        if (!btn) return;
+        nav.querySelectorAll(".tab-btn, .window-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

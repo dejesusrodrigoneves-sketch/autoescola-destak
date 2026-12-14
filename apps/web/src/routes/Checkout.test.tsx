@@ -1,9 +1,39 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Checkout, checkoutRequestKey } from "./Checkout";
 import { PaymentStatus } from "./PaymentStatus";
+import { apiFetch } from "@/lib/api";
 
-function renderCheckout(planId: string) {
+vi.mock("@/lib/api", async () => {
+  const actual = await vi.importActual("@/lib/api");
+  return { ...actual, apiFetch: vi.fn() };
+});
+
+const apiFetchMock = vi.mocked(apiFetch);
+
+const MOCK_PLAN = {
+  id: "plano-1",
+  name: "Curso Completo",
+  category: "CNH B",
+  description: "Tudo incluso",
+  priceCents: 250000,
+  maxInstallments: 12,
+  includes: ["Aulas teóricas", "Aulas práticas"],
+};
+
+function renderCheckout(planId: string, opts: { failPlans?: boolean } = {}) {
+  apiFetchMock.mockReset();
+  if (!opts.failPlans) {
+    apiFetchMock.mockImplementation(async (path: string) => {
+      if (path === "/public/plans") {
+        return [MOCK_PLAN];
+      }
+      throw new Error(`rota não mockada: ${path}`);
+    });
+  } else {
+    apiFetchMock.mockRejectedValue(new Error("falha"));
+  }
+
   return render(
     <MemoryRouter initialEntries={[`/comprar/${planId}`]}>
       <Routes>
@@ -13,7 +43,29 @@ function renderCheckout(planId: string) {
   );
 }
 
-function renderPayment(token: string) {
+function renderPayment(
+  token: string,
+  opts: { status?: string; mockRejected?: boolean; mockCharge?: object } = {},
+) {
+  if (!opts.mockRejected) {
+    apiFetchMock.mockReset();
+    apiFetchMock.mockResolvedValue({
+      publicToken: token,
+      status: opts.status ?? "PENDING",
+      method: "BOLETO",
+      amountCents: 190000,
+      dueDate: "2026-12-10T00:00:00.000Z",
+      paidAt: null,
+      invoiceUrl: "https://invoice.exemplo/pay-1",
+      pixPayload: null,
+      buyerName: "Aluno Teste",
+      planName: "Plano B",
+      planCategory: "B",
+      description: null,
+      ...opts.mockCharge,
+    });
+  }
+
   return render(
     <MemoryRouter initialEntries={[`/pagamento/${token}`]}>
       <Routes>
@@ -55,15 +107,29 @@ describe("Checkout", () => {
   });
 
   it("avisa quando a API não responde", async () => {
-    renderCheckout("plano-1");
+    renderCheckout("plano-1", { failPlans: true });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/não foi possível carregar/i);
+  });
+
+  it("exige o aceite de WhatsApp junto com os termos antes de liberar o envio", async () => {
+    renderCheckout("plano-1");
+
+    // O heading existe desde o 1º render; esperamos o próprio checkbox para não
+    // consultar a tela enquanto o plano ainda está carregando.
+    const whatsappConsent = await screen.findByRole("checkbox", {
+      name: /whatsapp/i,
+    });
+    const submit = screen.getByRole("button", { name: /ir para o pagamento/i });
+
+    expect(submit).toBeDisabled();
+    expect(whatsappConsent).not.toBeChecked();
   });
 });
 
 describe("Pagamento", () => {
   it("avisa quando a cobrança não é encontrada", async () => {
-    renderPayment("token-invalido");
+    renderPayment("token-invalido", { mockRejected: true });
 
     expect(
       await screen.findByRole("heading", { name: /cobrança não encontrada/i }),

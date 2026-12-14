@@ -1,6 +1,32 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Res } from "@nestjs/common";
+import type { Response } from "express";
+import { createHash } from "node:crypto";
 import { PublicService } from "./public.service";
 import { PrismaService } from "../prisma/prisma.service";
+
+/**
+ * Cache compartilhado dos endpoints publicos: o conteudo muda pouco e o banco
+ * fica em regiao distante (RTT alto). 30s de frescor + 5min de stale-while-
+ * revalidate no CDN/navegador; ETag fraca devolve 304 barato na revalidacao.
+ */
+const PUBLIC_CACHE = "public, max-age=30, stale-while-revalidate=300";
+
+/** Envia JSON com ETag: cliente com a mesma assinatura recebe 304 vazio. */
+function sendWithEtag(res: Response, payload: unknown): void {
+  const body = JSON.stringify(payload);
+  const etag = `W/"${createHash("sha1").update(body).digest("hex").slice(0, 20)}"`;
+
+  res.setHeader("Cache-Control", PUBLIC_CACHE);
+  res.setHeader("ETag", etag);
+
+  if (res.req?.headers["if-none-match"] === etag) {
+    res.status(304).end();
+    return;
+  }
+
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.send(body);
+}
 
 @Controller("public")
 export class PublicController {
@@ -10,27 +36,28 @@ export class PublicController {
   ) {}
 
   @Get("content")
-  content() {
-    return this.publicService.getContent();
+  async content(@Res({ passthrough: true }) res: Response) {
+    sendWithEtag(res, await this.publicService.getContent());
   }
 
   @Get("plans")
-  plans() {
-    return this.publicService.getPlans();
+  async plans(@Res({ passthrough: true }) res: Response) {
+    sendWithEtag(res, await this.publicService.getPlans());
   }
 
   @Get("settings")
-  settings() {
-    return this.publicService.getSettings();
+  async settings(@Res({ passthrough: true }) res: Response) {
+    sendWithEtag(res, await this.publicService.getSettings());
   }
 
   /** Itens publicados dos dois carrosseis, na ordem definida pelo admin. */
   @Get("carousels")
-  async carousels() {
+  async carousels(@Res({ passthrough: true }) res: Response) {
     const db = this.prisma.db;
 
     if (!db) {
-      return { testimonials: [], photos: [] };
+      sendWithEtag(res, { testimonials: [], photos: [] });
+      return;
     }
 
     const items = await db.carouselItem.findMany({
@@ -58,9 +85,9 @@ export class PublicController {
       imageAlt: item.imageAlt ?? "",
     });
 
-    return {
+    sendWithEtag(res, {
       testimonials: items.filter((i) => i.carousel === "TESTIMONIALS").map(map),
       photos: items.filter((i) => i.carousel === "APPROVED_PHOTOS").map(map),
-    };
+    });
   }
 }

@@ -3,15 +3,29 @@ import { Prisma } from "@prisma/client";
 import { WebhookService } from "./webhook.service";
 import type { PrismaService } from "../prisma/prisma.service";
 import type { NotificationsService } from "../notifications/notifications.service";
+import type { PaymentProvisioningService } from "./payment-provisioning.service";
 
 const notificationsStub = {
   enqueuePaymentConfirmed: jest.fn(async () => undefined),
   processPending: jest.fn(async () => 0),
 } as unknown as NotificationsService;
 
+const provisioningStub = {
+  ensureChargeStudent: jest.fn(async () => ({
+    id: "student-1",
+    userId: "user-1",
+    phone: "5521999998888",
+    consentWhatsapp: true,
+  })),
+  issueFirstAccessToken: jest.fn(async () => "http://localhost:5173/primeiro-acesso?token=abc123"),
+} as unknown as PaymentProvisioningService;
+
 const baseCharge = {
   id: "charge-1",
   status: "PENDING",
+  kind: "PLAN",
+  studentId: null,
+  consentWhatsapp: true,
   buyerName: "Aluno Teste",
   amountCents: 190000,
   method: "PIX",
@@ -40,7 +54,7 @@ type DbMock = {
 
 function makeService(db: DbMock | null) {
   const prisma = { db } as unknown as PrismaService;
-  return new WebhookService(prisma, notificationsStub);
+  return new WebhookService(prisma, notificationsStub, provisioningStub);
 }
 
 function baseDb(): DbMock {
@@ -125,7 +139,13 @@ describe("WebhookService.handle — durabilidade e transações", () => {
     expect(notificationsStub.enqueuePaymentConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ id: "charge-1" }),
       db.tx,
+      expect.objectContaining({
+        accessUrl: expect.stringContaining("/primeiro-acesso?token="),
+        student: expect.objectContaining({ id: "student-1", consentWhatsapp: true }),
+      }),
     );
+    expect(provisioningStub.ensureChargeStudent).toHaveBeenCalledWith(db.tx, expect.objectContaining({ id: "charge-1" }));
+    expect(provisioningStub.issueFirstAccessToken).toHaveBeenCalledWith(db.tx, "user-1");
     expect(db.tx.webhookEvent.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "PROCESSED" }) }),
     );
@@ -145,6 +165,22 @@ describe("WebhookService.handle — durabilidade e transações", () => {
     expect(data.status).toBe("OVERDUE");
     expect(data.paidAt).toBeUndefined();
     expect(notificationsStub.enqueuePaymentConfirmed).not.toHaveBeenCalled();
+    expect(provisioningStub.ensureChargeStudent).not.toHaveBeenCalled();
+  });
+
+  it("charge EXTRA paga: enfileira só a escola (sem aluno/link)", async () => {
+    const db = baseDb();
+    db.charge.findFirst.mockResolvedValue({ ...baseCharge, kind: "EXTRA", studentId: "student-x" });
+    provisioningStub.ensureChargeStudent.mockResolvedValueOnce(null);
+
+    await makeService(db).handle(paidEvent);
+
+    expect(notificationsStub.enqueuePaymentConfirmed).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "charge-1" }),
+      db.tx,
+      expect.objectContaining({ accessUrl: null, student: null }),
+    );
+    expect(provisioningStub.issueFirstAccessToken).not.toHaveBeenCalled();
   });
 
   it("ignora duplicata cujo evento já chegou a estado final", async () => {

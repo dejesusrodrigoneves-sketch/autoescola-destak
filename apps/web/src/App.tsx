@@ -92,15 +92,32 @@ function Shell() {
   useEffect(() => {
     let active = true;
     let inflight = false;
+    let lastFetchAt = 0;
+    // TTL da revalidacao automatica: evita rajadas de fetch a cada alt+tab no dev
+    // e a cada troca de aba do visitante. O evento content-changed (admin) ignora.
+    const REVALIDATE_TTL_MS = 60_000;
 
-    const revalidate = async () => {
+    const signature = (payload: Awaited<ReturnType<typeof loadPublicContent>>) =>
+      payload ? JSON.stringify(payload) : "";
+
+    let lastSignature = "";
+
+    const revalidate = async (force = false) => {
       if (inflight || !active) return;
+      if (!force && Date.now() - lastFetchAt < REVALIDATE_TTL_MS) return;
       inflight = true;
       try {
         const payload = await loadPublicContent();
+        lastFetchAt = Date.now();
         if (payload && active) {
+          // So bumpa a revision quando o conteudo realmente mudou: evita
+          // re-render global em resposta identica (stale-while-revalidate).
+          const next = signature(payload);
           applyContent(payload);
-          setContentRevision((revision) => revision + 1);
+          if (next !== lastSignature) {
+            lastSignature = next;
+            setContentRevision((revision) => revision + 1);
+          }
         }
       } catch {
         // API fora do ar: mantem o conteudo atual (stale).
@@ -109,13 +126,13 @@ function Shell() {
       }
     };
 
-    void revalidate();
+    void revalidate(true);
 
     const onFocus = () => void revalidate();
     const onVisible = () => {
       if (document.visibilityState === "visible") void revalidate();
     };
-    const onChanged = () => void revalidate();
+    const onChanged = () => void revalidate(true);
 
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
@@ -131,7 +148,7 @@ function Shell() {
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-rust font-ui text-gold"
+      className="flex min-h-dvh flex-col bg-parchment font-ui text-ink"
       data-content-revision={contentRevision}
     >
       <Header />

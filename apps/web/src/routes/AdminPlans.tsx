@@ -104,16 +104,16 @@ function PlanCard({ plan, onChanged }: { plan: Plan; onChanged: () => void }) {
   }
 
   return (
-    <article className="flex flex-col gap-4 rounded-[6px] bg-spice p-5">
+    <article className="flex flex-col gap-4 rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
       <div className="flex items-center justify-between gap-3">
-        <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-80">
+        <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
           {plan.active ? "ativo" : "inativo"}
         </span>
         <button
           type="button"
           onClick={() => void toggleActive()}
           disabled={saving}
-          className="rounded-full border border-gold px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-gold hover:bg-gold/10 disabled:opacity-50"
+          className="rounded-[4px] border border-stone px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink disabled:opacity-50"
         >
           {plan.active ? "Desativar" : "Ativar"}
         </button>
@@ -121,37 +121,37 @@ function PlanCard({ plan, onChanged }: { plan: Plan; onChanged: () => void }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Nome</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Nome</span>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+            className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Categoria</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Categoria</span>
           <input
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+            className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
           />
         </label>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+          <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
             Valor líquido (R$)
           </span>
           <input
             value={price}
             onChange={(event) => setPrice(event.target.value)}
             inputMode="decimal"
-            className="w-32 rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+            className="w-32 rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
           />
         </label>
 
-        <div className="text-[11px] opacity-70">
+        <div className="text-[11px] text-mist">
           <p>Atual: {formatCentsToBRL(plan.priceCents)}</p>
           <p>Até {plan.maxInstallments}x · taxas por conta da escola</p>
         </div>
@@ -162,33 +162,33 @@ function PlanCard({ plan, onChanged }: { plan: Plan; onChanged: () => void }) {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="rounded-full bg-gold px-4 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-60"
+          className="rounded-[4px] border border-ink bg-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
         >
           {saving ? "Salvando…" : "Salvar"}
         </button>
         <button
           type="button"
           onClick={() => void loadHistory()}
-          className="rounded-full border border-cardamom px-4 py-2 text-[11px] uppercase tracking-[0.1em] opacity-85 hover:bg-gold/10"
+          className="rounded-[4px] border border-stone px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
         >
           {history ? "Ocultar histórico" : "Histórico"}
         </button>
       </div>
 
-      {feedback ? <p className="text-xs opacity-85">{feedback}</p> : null}
+      {feedback ? <p className="text-xs text-driftwood">{feedback}</p> : null}
 
       {history ? (
         history.length === 0 ? (
-          <p className="text-xs opacity-70">Nenhuma alteração de valor registrada.</p>
+          <p className="text-xs text-mist">Nenhuma alteração de valor registrada.</p>
         ) : (
-          <ul className="flex flex-col gap-1.5 border-t border-dotted border-gold/25 pt-3 text-xs">
+          <ul className="flex flex-col gap-1.5 border-t border-stone pt-3 text-xs">
             {history.map((entry) => (
-              <li key={entry.id} className="flex flex-wrap justify-between gap-2 opacity-85">
+              <li key={entry.id} className="flex flex-wrap justify-between gap-2 text-driftwood">
                 <span>
                   {formatCentsToBRL(entry.oldPriceCents)} →{" "}
                   <strong>{formatCentsToBRL(entry.newPriceCents)}</strong>
                 </span>
-                <span className="opacity-70">
+                <span className="text-mist">
                   {new Date(entry.createdAt).toLocaleString("pt-BR")} ·{" "}
                   {entry.changedBy?.name ?? "sistema"}
                 </span>
@@ -276,15 +276,15 @@ export function AdminPlans() {
       subtitle="O valor cadastrado é o líquido que a autoescola recebe. Alterar aqui não muda matrícula nem cobrança já criada."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       {plans === null ? (
-        <p className="text-sm opacity-70">Carregando planos…</p>
+        <p className="text-sm text-driftwood">Carregando planos…</p>
       ) : plans.length === 0 ? (
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-driftwood">
           Nenhum plano cadastrado. A landing mostra “planos em atualização” enquanto isso.
         </p>
       ) : (
@@ -295,8 +295,8 @@ export function AdminPlans() {
         </div>
       )}
 
-      <section className="flex flex-col gap-4 border-t border-dotted border-gold/40 pt-8">
-        <h2 className="font-display text-2xl uppercase">Novo plano</h2>
+      <section className="flex flex-col gap-4 border-t border-stone pt-8">
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Novo plano</h2>
 
         <form
           className="grid gap-3 sm:grid-cols-2"
@@ -307,34 +307,34 @@ export function AdminPlans() {
           }}
         >
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Nome</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Nome</span>
             <input
               name="name"
               required
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">Categoria</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Categoria</span>
             <input
               name="category"
               required
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Valor líquido (R$)
             </span>
             <input
               name="price"
               required
               inputMode="decimal"
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Parcelas máximas
             </span>
             <input
@@ -343,16 +343,16 @@ export function AdminPlans() {
               min={1}
               max={12}
               defaultValue={12}
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
           <label className="flex flex-col gap-1.5 sm:col-span-2">
-            <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+            <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
               Itens inclusos (separados por vírgula)
             </span>
             <input
               name="includes"
-              className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+              className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
             />
           </label>
 
@@ -360,7 +360,7 @@ export function AdminPlans() {
             <button
               type="submit"
               disabled={creating}
-              className="rounded-full bg-gold px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-60"
+              className="rounded-[4px] border border-ink bg-ink px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
             >
               {creating ? "Criando…" : "Criar plano"}
             </button>

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pill } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 export type StaticSection = {
   heading: string;
@@ -17,25 +17,25 @@ export type StaticPageProps = {
 export function StaticPage({ title, intro, sections, children }: StaticPageProps) {
   return (
     <article className="mx-auto flex max-w-[820px] flex-col gap-6 px-5 py-20">
-      <p className="text-[11px] uppercase tracking-[0.16em] opacity-75">Documento legal</p>
-      <h1 className="font-display text-[clamp(40px,8vw,88px)] uppercase leading-[0.88] tracking-[-0.02em]">
+      <p className="font-mono text-xs uppercase tracking-[0.004em] text-ash">Documento legal</p>
+      <h1 className="font-display text-[clamp(32px,6vw,56px)] leading-[1.05] tracking-[-0.03em] text-ink">
         {title}
       </h1>
-      <p className="text-lg leading-relaxed opacity-90">{intro}</p>
+      <p className="font-serif text-base leading-relaxed text-driftwood">{intro}</p>
 
       {sections.map((section) => (
         <section key={section.heading} className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl uppercase leading-tight">{section.heading}</h2>
+          <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.01em] text-ink">{section.heading}</h2>
           {section.paragraphs?.map((paragraph) => (
-            <p key={paragraph} className="text-base leading-relaxed opacity-90">
+            <p key={paragraph} className="font-serif text-[15px] leading-relaxed text-driftwood">
               {paragraph}
             </p>
           ))}
           {section.bullets && section.bullets.length > 0 ? (
-            <ul className="flex flex-col gap-2 text-base leading-relaxed">
+            <ul className="flex flex-col gap-2 font-serif text-[15px] leading-relaxed text-driftwood">
               {section.bullets.map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span aria-hidden="true" className="text-gold">
+                  <span aria-hidden="true" className="text-ember">
                     —
                   </span>
                   {item}
@@ -49,7 +49,9 @@ export function StaticPage({ title, intro, sections, children }: StaticPageProps
       {children}
 
       <div className="pt-2">
-        <Pill href="/">Voltar ao início</Pill>
+        <Button variant="secondary" onClick={() => (window.location.href = "/")}>
+          Voltar ao início
+        </Button>
       </div>
     </article>
   );

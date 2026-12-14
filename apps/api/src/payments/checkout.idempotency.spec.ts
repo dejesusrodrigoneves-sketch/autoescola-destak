@@ -30,6 +30,15 @@ type ChargeRecord = {
   buyerCpf: string;
   buyerEmail: string | null;
   buyerPhone: string;
+  buyerBirthDate: Date | null;
+  buyerAddress: string | null;
+  buyerAddressNumber: string | null;
+  buyerAddressComplement: string | null;
+  buyerProvince: string | null;
+  buyerPostalCode: string | null;
+  buyerCity: string | null;
+  buyerState: string | null;
+  consentWhatsapp: boolean | null;
   asaasCustomerId: string | null;
   asaasPaymentId: string | null;
   invoiceUrl: string | null;
@@ -82,6 +91,15 @@ function chargeFromInput(input: CheckoutInput): ChargeRecord {
     buyerCpf: input.cpf,
     buyerEmail: input.email ?? null,
     buyerPhone: input.phone,
+    buyerBirthDate: null,
+    buyerAddress: input.address?.trim() || null,
+    buyerAddressNumber: input.addressNumber?.trim() || null,
+    buyerAddressComplement: input.complement?.trim() || null,
+    buyerProvince: input.province?.trim() || null,
+    buyerPostalCode: input.postalCode?.replace(/\D/g, "") || null,
+    buyerCity: input.city?.trim() || null,
+    buyerState: input.state?.trim().toUpperCase() || null,
+    consentWhatsapp: input.consentWhatsapp,
     asaasCustomerId: null,
     asaasPaymentId: null,
     invoiceUrl: null,
@@ -143,12 +161,54 @@ function input(overrides: Partial<CheckoutInput> = {}): CheckoutInput {
     phone: "11999999999",
     email: "aluno@example.test",
     method: "PIX",
+    birthDate: "1990-04-12",
+    address: "Rua das Flores",
+    addressNumber: "123",
+    complement: "Apto 45",
+    province: "Copacabana",
+    postalCode: "22010-000",
+    city: "Rio de Janeiro",
+    state: "RJ",
     installments: 1,
     consentTerms: true,
+    consentWhatsapp: true,
     ip: "127.0.0.1",
     ...overrides,
   };
 }
+
+describe("CheckoutService — dados obrigatórios e consentimento WhatsApp", () => {
+  it("recusa sem aceite de WhatsApp", async () => {
+    const { db } = baseDb();
+    const { service } = makeService(db);
+    await expect(service.create(input({ consentWhatsapp: false }))).rejects.toBeInstanceOf(BadRequestException);
+    expect(db.charge.create).not.toHaveBeenCalled();
+  });
+
+  it("recusa sem CEP", async () => {
+    const { db } = baseDb();
+    const { service } = makeService(db);
+    await expect(service.create(input({ postalCode: "" }))).rejects.toBeInstanceOf(BadRequestException);
+    expect(db.charge.create).not.toHaveBeenCalled();
+  });
+
+  it("recusa data de nascimento inválida", async () => {
+    const { db } = baseDb();
+    const { service } = makeService(db);
+    await expect(service.create(input({ birthDate: "12/04/1990" }))).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("grava consentimento WhatsApp com timestamp na charge", async () => {
+    const { db } = baseDb();
+    const { service } = makeService(db);
+    await service.create(input());
+    const data = db.charge.create.mock.calls[0]?.[0].data as Record<string, unknown>;
+    expect(data.consentWhatsapp).toBe(true);
+    expect(data.consentWhatsappAt).toBeInstanceOf(Date);
+    expect(data.buyerPostalCode).toBe("22010000");
+    expect(data.buyerBirthDate).toBeInstanceOf(Date);
+  });
+});
 
 describe("CheckoutService — idempotência e reconciliação", () => {
   it("duas chamadas idênticas retornam o mesmo token e criam um único pagamento", async () => {

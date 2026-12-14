@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { Badge, ThemeToggle } from "@/components/ui";
 
 type AreaShellProps = {
   title: string;
@@ -79,8 +80,8 @@ function SidebarContent({
       <button
         type="button"
         onClick={onToggleCollapse}
-        className={`grid h-8 w-8 place-items-center self-end rounded-full border border-cardamom text-sm text-gold hover:bg-gold/10 ${
-          collapsed ? "self-center" : ""
+        className={`grid h-8 w-8 place-items-center rounded-[4px] border border-stone text-sm text-ash transition-colors hover:bg-linen hover:text-ink ${
+          collapsed ? "self-center" : "self-end"
         }`}
         aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
         title={collapsed ? "Expandir menu" : "Recolher menu"}
@@ -89,13 +90,13 @@ function SidebarContent({
       </button>
 
       <div className={`flex items-center gap-2.5 px-2 pb-3 ${collapsed ? "justify-center px-0" : ""}`}>
-        <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-gold font-display text-sm font-bold text-clove">
+        <span className="grid h-8 w-8 flex-none place-items-center rounded-[4px] bg-ink font-display text-sm font-medium text-parchment">
           D
         </span>
         {!collapsed ? (
           <span className="leading-none">
-            <b className="block font-display text-[15px] uppercase tracking-[0.14em]">Destak</b>
-            <small className="mt-0.5 block text-[8px] uppercase tracking-[0.3em] opacity-60">
+            <b className="block font-display text-[15px] font-medium tracking-[-0.01em]">Destak</b>
+            <small className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.004em] text-ash">
               Painel
             </small>
           </span>
@@ -105,7 +106,7 @@ function SidebarContent({
       {navGroups.map((group) => (
         <div key={group.label} className="mt-3 flex flex-col gap-1">
           {!collapsed ? (
-            <span className="px-3 text-[9px] uppercase tracking-[0.18em] opacity-45">
+            <span className="px-3 font-mono text-[10px] uppercase tracking-[0.004em] text-mist">
               {group.label}
             </span>
           ) : null}
@@ -125,11 +126,11 @@ function SidebarContent({
                 aria-current={active ? "page" : undefined}
                 title={collapsed ? item.label : undefined}
                 className={[
-                  "relative flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px]",
+                  "relative flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] transition-colors",
                   collapsed ? "justify-center px-0" : "",
                   active
-                    ? "bg-gold font-semibold text-clove"
-                    : "opacity-85 hover:bg-gold/10 hover:opacity-100",
+                    ? "bg-linen font-medium text-forest"
+                    : "text-driftwood hover:bg-linen/60 hover:text-ink",
                 ].join(" ")}
               >
                 <span aria-hidden="true" className="w-[18px] text-center text-[13px]">
@@ -137,7 +138,7 @@ function SidebarContent({
                 </span>
                 {!collapsed ? <span className="truncate">{item.label}</span> : null}
                 {!collapsed && badge > 0 ? (
-                  <b className="ml-auto rounded-full bg-chili px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                  <b className="ml-auto rounded-[4px] bg-crimson px-1.5 py-0.5 text-[10px] font-medium text-parchment">
                     {badge}
                   </b>
                 ) : null}
@@ -204,22 +205,21 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
     // aluno e instrutor: layout centralizado atual, sem menu
     return (
       <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 px-5 py-10">
-        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-dotted border-gold/40 pb-6">
+        <header className="flex flex-wrap items-start justify-between gap-6 border-b border-stone pb-6">
           <div className="flex flex-col gap-2">
-            <p className="text-[11px] uppercase tracking-[0.16em] opacity-75">{title}</p>
-            <h1 className="font-display text-[clamp(30px,6vw,56px)] uppercase leading-[0.9] tracking-[-0.02em]">
+            <p className="font-mono text-xs uppercase tracking-[0.004em] text-ash">{title}</p>
+            <h1 className="font-display text-[clamp(28px,5vw,44px)] leading-[1.1] tracking-[-0.02em] text-ink">
               {user ? user.name : ""}
             </h1>
-            <p className="max-w-[56ch] text-sm leading-relaxed opacity-80">{subtitle}</p>
+            <p className="max-w-[56ch] text-sm leading-relaxed text-driftwood">{subtitle}</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="rounded-full border border-cardamom bg-spice px-3 py-1 font-display text-[11px] uppercase tracking-[0.12em]">
-              {user ? (roleLabel[user.role] ?? user.role) : ""}
-            </span>
+            <ThemeToggle />
+            <Badge>{user ? (roleLabel[user.role] ?? user.role) : ""}</Badge>
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="rounded-full border border-gold px-4 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-gold hover:bg-gold/10"
+              className="rounded-[4px] border border-stone px-4 py-2 text-[13px] font-medium text-driftwood transition-colors hover:border-ash hover:text-ink"
             >
               Sair
             </button>
@@ -235,18 +235,19 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
       {/* ===== Desktop: sidebar fixa, retratil ===== */}
       <aside
         aria-label="Menu do painel (desktop)"
-        className={`sticky top-0 hidden h-screen flex-col self-start overflow-y-auto border-r border-dotted border-gold bg-clove px-3 py-4 transition-[width] duration-200 lg:flex ${
+        className={`sticky top-0 hidden h-screen flex-col self-start overflow-y-auto border-r border-stone bg-bone px-3 py-4 transition-[width] duration-200 lg:flex ${
           collapsed ? "w-[72px]" : "w-[248px]"
         }`}
       >
         <SidebarContent collapsed={collapsed} badges={badges} onToggleCollapse={toggleCollapsed} />
-        <div className={`mt-auto flex flex-col gap-1 border-t border-dotted border-gold/30 pt-3 ${collapsed ? "items-center" : ""}`}>
+        <div className={`mt-auto flex flex-col gap-1 border-t border-stone pt-3 ${collapsed ? "items-center" : ""}`}>
+          <ThemeToggle className={collapsed ? "justify-center px-0" : ""} />
           <a
             href="/"
             target="_blank"
             rel="noreferrer"
             title={collapsed ? "Ver o site" : undefined}
-            className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-xs opacity-75 hover:bg-gold/10 ${collapsed ? "justify-center px-0" : ""}`}
+            className={`flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-driftwood transition-colors hover:bg-linen hover:text-ink ${collapsed ? "justify-center px-0" : ""}`}
           >
             <span aria-hidden="true">↗</span>
             {!collapsed ? <span>Ver o site</span> : null}
@@ -255,7 +256,7 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
             type="button"
             onClick={() => void handleLogout()}
             title={collapsed ? "Sair" : undefined}
-            className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-left text-xs opacity-75 hover:bg-gold/10 ${collapsed ? "justify-center px-0" : ""}`}
+            className={`flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-left text-xs text-driftwood transition-colors hover:bg-linen hover:text-ink ${collapsed ? "justify-center px-0" : ""}`}
           >
             <span aria-hidden="true">⎋</span>
             {!collapsed ? <span>Sair</span> : null}
@@ -264,17 +265,18 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
       </aside>
 
       {/* ===== Mobile: topbar + drawer ===== */}
-      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-dotted border-gold bg-clove px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-stone bg-bone px-4 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label="Abrir menu"
-          className="grid h-9 w-9 place-items-center rounded-full border border-cardamom text-base text-gold"
+          className="grid h-9 w-9 place-items-center rounded-[4px] border border-stone text-base text-ash"
         >
           ☰
         </button>
-        <span className="font-display text-sm uppercase tracking-[0.14em]">Destak</span>
-        <span className="ml-auto grid h-7 w-7 place-items-center rounded-full bg-gold text-[10px] font-bold text-clove">
+        <span className="font-display text-sm font-medium tracking-[-0.01em]">Destak</span>
+        <ThemeToggle className="ml-auto" />
+        <span className="grid h-7 w-7 place-items-center rounded-[4px] bg-ink text-[10px] font-medium text-parchment">
           {user ? user.name.slice(0, 2).toUpperCase() : "?"}
         </span>
       </div>
@@ -282,12 +284,12 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
       {drawerOpen ? (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-40 bg-black/55 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
           onClick={() => setDrawerOpen(false)}
         />
       ) : null}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-y-auto border-r border-dotted border-gold bg-clove px-3 py-4 transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col overflow-y-auto border-r border-stone bg-bone px-3 py-4 transition-transform duration-200 lg:hidden ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Menu do painel"
@@ -296,24 +298,24 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
           type="button"
           onClick={() => setDrawerOpen(false)}
           aria-label="Fechar menu"
-          className="mb-2 grid h-8 w-8 place-items-center self-start rounded-full border border-cardamom text-sm text-gold"
+          className="mb-2 grid h-8 w-8 place-items-center self-start rounded-[4px] border border-stone text-sm text-ash"
         >
           ✕
         </button>
         <SidebarContent collapsed={false} badges={badges} onToggleCollapse={() => setDrawerOpen(false)} />
-        <div className="mt-auto flex flex-col gap-1 border-t border-dotted border-gold/30 pt-3">
+        <div className="mt-auto flex flex-col gap-1 border-t border-stone pt-3">
           <a
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2.5 rounded-full px-3 py-2 text-xs opacity-75 hover:bg-gold/10"
+            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-driftwood hover:bg-linen hover:text-ink"
           >
             <span aria-hidden="true">↗</span> Ver o site
           </a>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="flex items-center gap-2.5 rounded-full px-3 py-2 text-left text-xs opacity-75 hover:bg-gold/10"
+            className="flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-left text-xs text-driftwood hover:bg-linen hover:text-ink"
           >
             <span aria-hidden="true">⎋</span> Sair
           </button>
@@ -322,17 +324,15 @@ export function AreaShell({ title, subtitle, children }: AreaShellProps) {
 
       {/* ===== Conteudo ===== */}
       <main className="mx-auto w-full max-w-[1100px] flex-1 px-5 py-8">
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-dotted border-gold/40 pb-5">
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-stone pb-5">
           <div className="flex flex-col gap-2">
-            <p className="text-[11px] uppercase tracking-[0.16em] opacity-75">{title}</p>
-            <h1 className="font-display text-[clamp(28px,5vw,48px)] uppercase leading-[0.9] tracking-[-0.02em]">
+            <p className="font-mono text-xs uppercase tracking-[0.004em] text-ash">{title}</p>
+            <h1 className="font-display text-[clamp(26px,4vw,40px)] leading-[1.1] tracking-[-0.02em] text-ink">
               {user ? user.name : ""}
             </h1>
-            <p className="max-w-[56ch] text-sm leading-relaxed opacity-80">{subtitle}</p>
+            <p className="max-w-[56ch] text-sm leading-relaxed text-driftwood">{subtitle}</p>
           </div>
-          <span className="rounded-full border border-cardamom bg-spice px-3 py-1 font-display text-[11px] uppercase tracking-[0.12em]">
-            {user ? (roleLabel[user.role] ?? user.role) : ""}
-          </span>
+          <Badge>{user ? (roleLabel[user.role] ?? user.role) : ""}</Badge>
         </header>
 
         {children}
@@ -355,12 +355,10 @@ export function PlaceholderCard({
   const content = (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl uppercase leading-tight">{title}</h2>
-        <span className="rounded-full border border-cardamom px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] opacity-75">
-          {stage}
-        </span>
+        <h2 className="font-display text-lg font-medium tracking-[-0.01em] text-ink">{title}</h2>
+        <Badge size="sm">{stage}</Badge>
       </div>
-      <p className="text-sm leading-relaxed opacity-80">{description}</p>
+      <p className="text-sm leading-relaxed text-driftwood">{description}</p>
     </>
   );
 
@@ -368,12 +366,16 @@ export function PlaceholderCard({
     return (
       <Link
         to={href}
-        className="flex flex-col gap-3 rounded-[6px] bg-spice p-6 hover:bg-spice/80"
+        className="flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-6 shadow-[0_0_0_0_rgba(0,0,0,0)] transition-shadow hover:shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.08)]"
       >
         {content}
       </Link>
     );
   }
 
-  return <article className="flex flex-col gap-3 rounded-[6px] bg-spice p-6">{content}</article>;
+  return (
+    <article className="flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-6">
+      {content}
+    </article>
+  );
 }

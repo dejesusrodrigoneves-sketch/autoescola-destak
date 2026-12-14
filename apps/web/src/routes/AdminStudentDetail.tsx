@@ -224,7 +224,7 @@ export function AdminStudentDetail() {
   if (error && !detail) {
     return (
       <AreaShell title="Ficha do aluno" subtitle="">
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
         <Link to="/admin/alunos" className="text-sm underline underline-offset-4">
@@ -237,7 +237,7 @@ export function AdminStudentDetail() {
   if (!detail) {
     return (
       <AreaShell title="Ficha do aluno" subtitle="">
-        <p className="text-sm opacity-70">Carregando…</p>
+        <p className="text-sm text-driftwood">Carregando…</p>
       </AreaShell>
     );
   }
@@ -250,53 +250,53 @@ export function AdminStudentDetail() {
       subtitle="Dados, matrícula, aulas e progresso. O gráfico usa as aulas com presença registrada."
     >
       {error ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {error}
         </p>
       ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-[6px] bg-spice p-5 lg:col-span-2">
-          <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Dados do aluno</p>
+        <div className="rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)] lg:col-span-2">
+          <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Dados do aluno</p>
           <form onSubmit={saveForm} className="mt-2 grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-60">Nome</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Nome</span>
               <input
                 value={form.name ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-60">E-mail (login)</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">E-mail (login)</span>
               <input
                 type="email"
                 value={form.email ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-60">CPF</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">CPF</span>
               <input
                 value={form.cpf ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, cpf: e.target.value }))}
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-60">Telefone / WhatsApp</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Telefone / WhatsApp</span>
               <input
                 value={form.phone ?? ""}
                 onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                className="rounded-full border border-cardamom bg-transparent px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-[4px] border border-stone bg-parchment px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20"
               />
             </label>
             <div className="sm:col-span-2">
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-full bg-gold px-4 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-clove hover:bg-gold/90 disabled:opacity-60"
+                className="rounded-[4px] border border-ink bg-ink px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
               >
                 {saving ? "Salvando…" : "Salvar alterações"}
               </button>
@@ -304,39 +304,39 @@ export function AdminStudentDetail() {
           </form>
         </div>
 
-        <div className="rounded-[6px] bg-spice p-5">
-          <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Matrícula ativa</p>
-          <p className="mt-1 font-display text-lg uppercase leading-tight">
+        <div className="rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Matrícula ativa</p>
+          <p className="mt-1 font-display text-base font-medium leading-snug tracking-[-0.01em]">
             {enrollment ? enrollment.plan.name : "sem matrícula ativa"}
           </p>
           {enrollment ? (
-            <p className="mt-1 text-[12px] opacity-70">
+            <p className="mt-1 text-[12px] text-mist">
               {enrollment.plan.category} · {formatCentsToBRL(enrollment.contractedPriceCents)} ·{" "}
               {enrollment.contractedLessons} aulas contratadas
             </p>
           ) : null}
         </div>
 
-        <div className="rounded-[6px] bg-spice p-5">
-          <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">Situação</p>
-          <p className="mt-1 font-display text-lg uppercase">
+        <div className="rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">Situação</p>
+          <p className="mt-1 font-display text-base font-medium tracking-[-0.01em]">
             {statusStudent[detail.user.status] ?? detail.user.status}
           </p>
           <button
             type="button"
             disabled={busy}
             onClick={() => void toggleConsent()}
-            className="mt-2 rounded-full border border-cardamom px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] hover:bg-gold/10 disabled:opacity-50"
+            className="mt-2 rounded-[4px] border border-stone px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink disabled:opacity-50"
           >
             {detail.consentWhatsapp ? "Remover consentimento de WhatsApp" : "Registrar consentement de WhatsApp"}
           </button>
-          {feedback ? <p className="mt-1 text-[11px] opacity-80">{feedback}</p> : null}
+          {feedback ? <p className="mt-1 text-[11px] text-driftwood">{feedback}</p> : null}
         </div>
       </section>
 
-      <section className="rounded-[6px] border border-chili/60 bg-chili/10 p-5">
-        <p className="text-[10px] uppercase tracking-[0.12em] text-[#ffb3c9]">Zona de perigo</p>
-        <p className="mt-2 max-w-[70ch] text-[12px] leading-relaxed opacity-85">
+      <section className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-crimson">Zona de perigo</p>
+        <p className="mt-2 max-w-[70ch] text-[12px] leading-relaxed text-driftwood">
           Excluir o cadastro é irreversível. Se o aluno tem cobranças registradas, os dados pessoais
           são <b>anonimizados</b> e os registros fiscais ficam 5 anos (art. 16, II, LGPD). Sem
           cobranças, o cadastro é apagado de vez e o acesso acaba na hora.
@@ -344,7 +344,7 @@ export function AdminStudentDetail() {
         <button
           type="button"
           onClick={() => void openDeleteConfirm()}
-          className="mt-3 rounded-full border border-chili px-4 py-2 font-display text-[11px] uppercase tracking-[0.1em] text-[#ffb3c9] hover:bg-chili/20"
+          className="mt-3 rounded-[4px] border border-crimson px-4 py-2 font-mono text-[11px] uppercase tracking-[0.004em] text-crimson transition-colors hover:bg-crimson/10"
         >
           Excluir cadastro…
         </button>
@@ -359,39 +359,39 @@ export function AdminStudentDetail() {
           onClick={() => setConfirmOpen(false)}
         >
           <div
-            className="w-full max-w-[520px] rounded-[10px] border border-chili bg-clove p-6"
+            className="w-full max-w-[520px] rounded-[8px] border border-crimson/40 bg-bone p-6 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="font-display text-xl uppercase text-[#ffb3c9]">
+            <h2 className="font-display text-lg font-medium tracking-[-0.01em] text-crimson">
               Excluir cadastro de {detail.user.name}?
             </h2>
-            <p className="mt-3 text-[13px] leading-relaxed opacity-90">
+            <p className="mt-3 text-[13px] leading-relaxed text-driftwood">
               {deleteInfo && deleteInfo.charges > 0
                 ? `O aluno tem ${deleteInfo.charges} cobrança(s) registrada(s), então o sistema vai anonimizar os dados pessoais e manter os registros fiscais por 5 anos: nome, e-mail, CPF, telefone e responsável viram “removido”; o acesso ao painel encerra na hora.`
                 : "O aluno não tem cobranças registradas, então o cadastro será apagado permanentemente, junto com aulas, matrícula e acesso."}
             </p>
-            <p className="mt-3 text-[13px] opacity-90">
+            <p className="mt-3 text-[13px] text-driftwood">
               Para confirmar, digite <b>EXCLUIR</b>:
             </p>
             <input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder="EXCLUIR"
-              className="mt-2 w-full rounded-full border border-chili bg-transparent px-4 py-3 text-sm outline-none focus:border-gold"
+              className="mt-2 w-full rounded-[4px] border border-crimson/50 bg-parchment px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mist focus:border-crimson"
             />
             <div className="mt-4 flex gap-3">
               <button
                 type="button"
                 disabled={busy || confirmText !== "EXCLUIR"}
                 onClick={() => void confirmDelete()}
-                className="rounded-full border border-chili bg-chili/20 px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] text-[#ffb3c9] hover:bg-chili/30 disabled:opacity-50"
+                className="rounded-[4px] border border-crimson bg-crimson px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-parchment transition-colors hover:brightness-110 disabled:opacity-50"
               >
                 {busy ? "Excluindo…" : "Confirmar exclusão"}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
-                className="rounded-full border border-cardamom px-5 py-2.5 font-display text-xs uppercase tracking-[0.1em] hover:bg-gold/10"
+                className="rounded-[4px] border border-stone px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.004em] text-driftwood transition-colors hover:border-ash hover:text-ink"
               >
                 Cancelar
               </button>
@@ -401,7 +401,7 @@ export function AdminStudentDetail() {
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl uppercase">Progresso</h2>
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Progresso</h2>
 
         {progress ? (
           <div className="grid gap-4 sm:grid-cols-4">
@@ -411,33 +411,33 @@ export function AdminStudentDetail() {
               { label: "faltas", value: progress.absent },
               { label: "restantes", value: progress.remaining },
             ].map((item) => (
-              <div key={item.label} className="rounded-[6px] bg-spice p-4">
-                <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">{item.label}</p>
-                <p className="mt-1 font-display text-3xl leading-none">{item.value}</p>
+              <div key={item.label} className="rounded-[4px] border border-stone bg-bone p-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">{item.label}</p>
+                <p className="mt-1 font-display text-[28px] font-medium leading-none tracking-[-0.02em]">{item.value}</p>
               </div>
             ))}
           </div>
         ) : null}
 
-        <div className="rounded-[6px] bg-spice p-5">
-          <p className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+        <div className="rounded-[4px] border border-stone bg-bone p-5 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
             Estudo por dia da semana (últimos 30 dias)
           </p>
 
           {weekly === null ? (
-            <p className="mt-3 text-sm opacity-70">Carregando…</p>
+            <p className="mt-3 text-sm text-driftwood">Carregando…</p>
           ) : (
             <div className="mt-4 flex flex-col gap-2" role="img" aria-label="Gráfico de horas por dia da semana">
               {weekly.map((day) => (
                 <div key={day.weekday} className="flex items-center gap-3">
-                  <span className="w-10 text-[11px] uppercase opacity-70">{day.label}</span>
-                  <div className="h-5 flex-1 overflow-hidden rounded-full bg-clove">
+                  <span className="w-10 font-mono text-[11px] uppercase tracking-[0.004em] text-ash">{day.label}</span>
+                  <div className="h-5 flex-1 overflow-hidden rounded-[4px] border border-stone bg-linen">
                     <div
-                      className="h-full rounded-full bg-gold"
+                      className="h-full bg-forest"
                       style={{ width: `${(day.minutes / maxMinutes) * 100}%` }}
                     />
                   </div>
-                  <span className="w-14 text-right text-[11px] tabular-nums opacity-80">
+                  <span className="w-14 text-right text-[11px] tabular-nums text-driftwood">
                     {minutesLabel(day.minutes)}
                   </span>
                 </div>
@@ -448,20 +448,20 @@ export function AdminStudentDetail() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-2xl uppercase">Aulas</h2>
+        <h2 className="font-display text-xl font-medium tracking-[-0.01em]">Aulas</h2>
 
         {detail.lessons.length === 0 ? (
-          <p className="text-sm opacity-70">Nenhuma aula registrada para este aluno.</p>
+          <p className="text-sm text-driftwood">Nenhuma aula registrada para este aluno.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {detail.lessons.map((lesson) => (
               <article
                 key={lesson.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] bg-spice p-4 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-stone bg-bone p-4 text-sm"
               >
                 <div>
-                  <p className="font-display text-base uppercase">{formatWhen(lesson.scheduledAt)}</p>
-                  <p className="mt-1 text-[12px] opacity-70">
+                  <p className="font-display text-sm font-medium tracking-[-0.01em]">{formatWhen(lesson.scheduledAt)}</p>
+                  <p className="mt-1 text-[12px] text-mist">
                     {lesson.instructorName} · {lesson.durationMin} min
                     {lesson.startedAt && lesson.endedAt
                       ? ` · realizado em ${minutesLabel(
@@ -475,7 +475,7 @@ export function AdminStudentDetail() {
                     {lesson.cancelReason ? ` · motivo: ${lesson.cancelReason}` : ""}
                   </p>
                 </div>
-                <span className="rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em] opacity-85">
+                <span className="inline-flex items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
                   {statusLabel[lesson.status] ?? lesson.status}
                 </span>
               </article>

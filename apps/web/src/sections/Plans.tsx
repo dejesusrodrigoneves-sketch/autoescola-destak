@@ -1,11 +1,11 @@
 import { formatCentsToBRL } from "@destak/shared";
 import { headings, plans } from "@/content/landing";
-import { Badge, Card, Pill, SectionHeading } from "@/components/ui";
+import { Badge, Button, Card, SectionHeading } from "@/components/ui";
 
 export function Plans() {
   return (
     <section id="planos" className="px-5 py-20">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-10">
+      <div className="mx-auto flex max-w-[1300px] flex-col gap-10">
         <SectionHeading
           eyebrow="Planos"
           title={headings.plans}
@@ -13,68 +13,76 @@ export function Plans() {
         />
 
         {plans.length === 0 ? (
-          <div className="rounded-[6px] bg-spice p-8">
-            <p className="font-display text-2xl uppercase leading-tight">
+          <Card elevated className="p-8">
+            <p className="font-display text-xl font-medium tracking-[-0.01em] text-ink">
               Planos em atualização
             </p>
-            <p className="mt-2 max-w-[52ch] text-sm leading-relaxed opacity-80">
+            <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-driftwood">
               Nenhum plano publicado no momento. Fale com a autoescola para saber as condições
               atuais.
             </p>
             <div className="mt-5">
-              <Pill href="#contato">Falar com a autoescola</Pill>
+              <Button variant="secondary" onClick={() => (window.location.href = "#contato")}>
+                Falar com a autoescola
+              </Button>
             </div>
-          </div>
+          </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {plans.map((plan) => (
-            <Card key={plan.id} className="flex flex-col gap-5 border border-transparent">
-              <div className="flex items-center justify-between gap-2">
-                <Badge>{plan.category}</Badge>
-                {plan.highlight ? <Badge tone="gold">Destaque</Badge> : null}
-              </div>
+            {plans.map((plan) => (
+              <Card key={plan.id} hoverable className="relative flex flex-col gap-5">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge>{plan.category}</Badge>
+                  {plan.highlight ? <Badge tone="forest" size="sm">Destaque</Badge> : null}
+                </div>
 
-              <div className="flex flex-col gap-1">
-                <h3 className="font-display text-2xl uppercase leading-tight">{plan.name}</h3>
-                <p className="text-sm opacity-80">{plan.summary}</p>
-              </div>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-ink">
+                    {plan.name}
+                  </h3>
+                  <p className="text-sm text-driftwood">{plan.summary}</p>
+                </div>
 
-              <div>
-                <p className="font-display text-3xl leading-none">
-                  {plan.priceCents === null ? "Valor a definir" : formatCentsToBRL(plan.priceCents)}
-                </p>
-                <p className="mt-2 text-[13px] opacity-80">
-                  {plan.maxInstallments > 1
-                    ? `Cartão em até ${plan.maxInstallments}x · taxas do meio de pagamento por conta da escola`
-                    : "Pagamento à vista"}
-                </p>
-              </div>
+                <div>
+                  <p className="font-display text-[28px] font-medium leading-none tracking-[-0.02em] text-ink">
+                    {plan.priceCents === null ? "Valor a definir" : formatCentsToBRL(plan.priceCents)}
+                  </p>
+                  <p className="mt-2 text-[13px] text-mist">
+                    {plan.maxInstallments > 1
+                      ? `Cartão em até ${plan.maxInstallments}x · taxas do meio de pagamento por conta da escola`
+                      : "Pagamento à vista"}
+                  </p>
+                </div>
 
-              <ul className="flex flex-col gap-2 text-sm opacity-90">
-                {plan.includes.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span aria-hidden="true" className="mt-[2px] text-gold">
-                      ✓
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
+                <ul className="flex flex-col gap-2 text-sm text-driftwood">
+                  {plan.includes.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span aria-hidden="true" className="mt-[2px] text-forest">
+                        ✓
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="mt-auto pt-2">
-                <Pill
-                  href={plan.priceCents === null ? "#contato" : `/comprar/${plan.id}`}
-                  variant={plan.highlight ? "fill" : "outline"}
-                >
-                  {plan.priceCents === null ? "Falar com a autoescola" : "Quero este plano"}
-                </Pill>
-              </div>
-            </Card>
-          ))}
+                <div className="mt-auto pt-2">
+                  <Button
+                    variant={plan.highlight ? "primary" : "secondary"}
+                    className="w-full"
+                    onClick={() =>
+                      (window.location.href =
+                        plan.priceCents === null ? "#contato" : `/comprar/${plan.id}`)
+                    }
+                  >
+                    {plan.priceCents === null ? "Falar com a autoescola" : "Quero este plano"}
+                  </Button>
+                </div>
+              </Card>
+            ))}
           </div>
         )}
 
-        <p className="text-[13px] opacity-70">
+        <p className="text-[13px] text-mist">
           Valores definidos pela autoescola. A compra online entra na fase 4, com Asaas.
         </p>
       </div>

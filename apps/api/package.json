@@ -6,6 +6,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "pnpm --filter @destak/shared build && nest start --watch",
+    "dev:fast": "nest build && node dist/main.js",
     "build": "pnpm --filter @destak/shared build && nest build",
     "start": "node dist/main.js",
     "lint": "eslint src test",

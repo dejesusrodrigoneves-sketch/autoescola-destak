@@ -38,6 +38,45 @@ export class CreateStudentDto {
   @Min(0)
   @Max(200)
   contractedLessons?: number;
+
+  /** Consentimento de receber avisos por WhatsApp (LGPD art. 8º). Grava consentWhatsappAt. */
+  @IsOptional()
+  @IsBoolean()
+  consentWhatsapp?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 120)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 20)
+  addressNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  addressComplement?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  province?: string;
+
+  @IsOptional()
+  @Matches(/^\d{0,8}$/, { message: "CEP deve ter só dígitos" })
+  postalCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 2)
+  state?: string;
 }
 
 export class UpdateStudentDto {
@@ -70,6 +109,40 @@ export class UpdateStudentDto {
   @IsOptional()
   @IsBoolean()
   consentWhatsapp?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 120)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 20)
+  addressNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  addressComplement?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  province?: string;
+
+  @IsOptional()
+  @Matches(/^\d{0,8}$/, { message: "CEP deve ter só dígitos" })
+  postalCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 60)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 2)
+  state?: string;
 
   @IsOptional()
   @IsString()

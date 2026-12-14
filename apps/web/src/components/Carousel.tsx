@@ -71,11 +71,11 @@ export function Carousel({ label, items, autoplay = false }: CarouselProps) {
       onBlurCapture={() => setPaused(false)}
     >
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[11px] uppercase tracking-[0.16em] opacity-70">{label}</p>
+        <p className="font-mono text-xs uppercase tracking-[0.004em] text-ash">{label}</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-gold text-gold hover:bg-gold/10 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center rounded-[4px] border border-stone text-ink transition-colors hover:bg-linen disabled:opacity-40"
             aria-label="Item anterior"
             onClick={() => scrollToIndex(active - 1)}
             disabled={active === 0}
@@ -84,7 +84,7 @@ export function Carousel({ label, items, autoplay = false }: CarouselProps) {
           </button>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-gold text-gold hover:bg-gold/10 disabled:opacity-40"
+            className="grid h-10 w-10 place-items-center rounded-[4px] border border-stone text-ink transition-colors hover:bg-linen disabled:opacity-40"
             aria-label="Próximo item"
             onClick={() => scrollToIndex(active + 1)}
             disabled={active >= items.length - 1}
@@ -134,8 +134,8 @@ export function Carousel({ label, items, autoplay = false }: CarouselProps) {
             aria-label={`Item ${index + 1} de ${items.length}`}
             onClick={() => scrollToIndex(index)}
             className={cn(
-              "h-2 w-2 rounded-full border border-gold",
-              index === active ? "bg-gold" : "bg-transparent",
+              "h-2 w-2 rounded-full border border-stone",
+              index === active ? "bg-ink" : "bg-transparent",
             )}
           />
         ))}

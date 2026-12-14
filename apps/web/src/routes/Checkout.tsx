@@ -38,7 +38,7 @@ function errorMessage(cause: unknown): string {
 }
 
 function fieldClass(): string {
-  return "rounded-full border border-cardamom bg-transparent px-4 py-3 text-sm outline-none focus:border-gold";
+  return "w-full rounded-[4px] border border-stone bg-parchment px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mist hover:border-ash focus:border-ink focus:ring-2 focus:ring-ink/20";
 }
 
 /** Reutiliza a chave apenas para retry identico; qualquer mudanca gera outro UUID. */
@@ -61,6 +61,7 @@ export function Checkout() {
   const [method, setMethod] = useState<Method>("PIX");
   const [installments, setInstallments] = useState(1);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [consentWhatsapp, setConsentWhatsapp] = useState(false);
   const requestRef = useRef<{ payload: string; key: string } | undefined>(undefined);
 
   useEffect(() => {
@@ -117,6 +118,7 @@ export function Checkout() {
         method,
         ...(method === "CREDIT_CARD" ? { installments } : {}),
         consentTerms: consentAccepted,
+        consentWhatsapp,
       };
       const serialized = JSON.stringify(payload);
       const idempotencyKey = checkoutRequestKey(serialized, requestRef.current);
@@ -147,23 +149,23 @@ export function Checkout() {
   return (
     <section className="mx-auto flex w-full max-w-[980px] flex-col gap-8 px-5 py-16">
       <header className="flex flex-col gap-2">
-        <p className="text-[11px] uppercase tracking-[0.16em] opacity-75">Checkout</p>
-        <h1 className="font-display text-[clamp(36px,6vw,64px)] uppercase leading-[0.9]">
+        <p className="font-mono text-xs uppercase tracking-[0.004em] text-ash">Checkout</p>
+        <h1 className="font-display text-[clamp(28px,5vw,44px)] leading-[1.1] tracking-[-0.03em] text-ink">
           Fechar matrícula
         </h1>
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-[6px] border border-chili/60 bg-chili/10 p-4 text-sm">
+        <p role="alert" className="rounded-[4px] border border-crimson/40 bg-crimson/10 p-4 text-sm text-crimson">
           {loadError}
         </p>
       ) : plan === null ? (
-        <p className="text-sm opacity-70">Carregando plano…</p>
+        <p className="text-sm text-driftwood">Carregando plano…</p>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Nome completo
               </span>
               <input name="name" required minLength={3} maxLength={80} className={fieldClass()} />
@@ -171,7 +173,7 @@ export function Checkout() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                   CPF (só números)
                 </span>
                 <input
@@ -185,7 +187,7 @@ export function Checkout() {
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                   WhatsApp com DDD
                 </span>
                 <input
@@ -200,7 +202,7 @@ export function Checkout() {
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 E-mail (opcional)
               </span>
               <input name="email" type="email" className={fieldClass()} />
@@ -208,18 +210,19 @@ export function Checkout() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                   Data de nascimento
                 </span>
                 <input name="birthDate" type="date" required className={fieldClass()} />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
-                  CEP (opcional)
+                <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
+                  CEP
                 </span>
                 <input
                   name="postalCode"
+                  required
                   inputMode="numeric"
                   pattern="\d{5}-?\d{3}"
                   title="CEP com 8 dígitos"
@@ -230,20 +233,20 @@ export function Checkout() {
             </div>
 
             <fieldset className="flex flex-col gap-3">
-              <legend className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <legend className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Endereço (para o contato da autoescola)
               </legend>
 
               <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Rua / logradouro
                   </span>
                   <input name="address" required maxLength={120} className={fieldClass()} />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Número
                   </span>
                   <input name="addressNumber" required maxLength={20} className={fieldClass()} />
@@ -252,14 +255,14 @@ export function Checkout() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Complemento (opcional)
                   </span>
                   <input name="complement" maxLength={60} className={fieldClass()} />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Bairro
                   </span>
                   <input name="province" required maxLength={60} className={fieldClass()} />
@@ -268,14 +271,14 @@ export function Checkout() {
 
               <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                     Cidade
                   </span>
                   <input name="city" required maxLength={60} className={fieldClass()} />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">UF</span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">UF</span>
                   <select name="state" required defaultValue="RJ" className={fieldClass()}>
                     {UFS.map((uf) => (
                       <option key={uf} value={uf}>
@@ -288,7 +291,7 @@ export function Checkout() {
             </fieldset>
 
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+              <legend className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                 Forma de pagamento
               </legend>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -303,14 +306,14 @@ export function Checkout() {
                     }}
                     className={
                       method === option
-                        ? "rounded-full border border-gold bg-gold/10 px-4 py-3 text-left"
-                        : "rounded-full border border-cardamom px-4 py-3 text-left hover:bg-gold/5"
+                        ? "rounded-[4px] border border-ink bg-linen px-4 py-3 text-left"
+                        : "rounded-[4px] border border-stone px-4 py-3 text-left transition-colors hover:bg-linen/60"
                     }
                   >
-                    <span className="block font-display text-sm uppercase tracking-[0.06em]">
+                    <span className="block font-display text-sm font-medium tracking-[-0.01em] text-ink">
                       {methodLabel[option].title}
                     </span>
-                    <span className="mt-0.5 block text-[11px] opacity-65">
+                    <span className="mt-0.5 block text-[11px] text-mist">
                       {methodLabel[option].hint}
                     </span>
                   </button>
@@ -320,7 +323,7 @@ export function Checkout() {
 
             {method === "CREDIT_CARD" && plan.maxInstallments > 1 ? (
               <label className="flex flex-col gap-1.5">
-                <span className="text-[10px] uppercase tracking-[0.12em] opacity-70">
+                <span className="font-mono text-[11px] uppercase tracking-[0.004em] text-ash">
                   Parcelas
                 </span>
                 <select
@@ -337,26 +340,26 @@ export function Checkout() {
                     ),
                   )}
                 </select>
-                <span className="text-[11px] opacity-70">
+                <span className="text-[11px] text-mist">
                   Total no cartão: {formatCentsToBRL(plan.priceCents)} · sem acréscimo para você
                 </span>
               </label>
             ) : null}
 
             {method === "CREDIT_CARD" ? (
-              <p className="rounded-[6px] bg-spice p-4 text-[12px] leading-relaxed opacity-80">
+              <p className="rounded-[4px] border border-stone bg-linen p-4 text-[12px] leading-relaxed text-driftwood">
                 Ao continuar, você é levado para a <strong>página segura do Asaas</strong>, onde
                 digita os dados do cartão. Eles não passam pelo site da autoescola. Depois do
                 pagamento, você volta automaticamente para cá.
               </p>
             ) : null}
 
-            <label className="flex items-start gap-2.5 rounded-[6px] bg-spice p-4 text-[12px] leading-relaxed opacity-90">
+            <label className="flex items-start gap-2.5 rounded-[4px] border border-stone bg-bone p-4 text-[12px] leading-relaxed text-driftwood">
               <input
                 type="checkbox"
                 checked={consentAccepted}
                 onChange={(event) => setConsentAccepted(event.target.checked)}
-                className="mt-0.5 h-4 w-4 flex-none accent-[var(--color-gold)]"
+                className="mt-0.5 h-4 w-4 flex-none accent-[var(--color-ink)]"
               />
               <span>
                 Li e aceito os{" "}
@@ -371,16 +374,30 @@ export function Checkout() {
               </span>
             </label>
 
+            <label className="flex items-start gap-2.5 rounded-[4px] border border-stone bg-bone p-4 text-[12px] leading-relaxed text-driftwood">
+              <input
+                type="checkbox"
+                checked={consentWhatsapp}
+                onChange={(event) => setConsentWhatsapp(event.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-none accent-[var(--color-ink)]"
+              />
+              <span>
+                Aceito receber a confirmação do pagamento e os avisos da autoescola pelo{" "}
+                <strong>WhatsApp</strong> informado acima. Sem isso, você não recebe o link de
+                acesso à plataforma.
+              </span>
+            </label>
+
             {error ? (
-              <p role="alert" className="text-xs text-[#ff9db8]">
+              <p role="alert" className="text-xs text-crimson">
                 {error}
               </p>
             ) : null}
 
             <button
               type="submit"
-              disabled={submitting || !consentAccepted}
-              className="w-fit rounded-full bg-gold px-6 py-3 font-display text-sm uppercase tracking-[0.06em] text-clove hover:bg-gold/90 disabled:opacity-60"
+              disabled={submitting || !consentAccepted || !consentWhatsapp}
+              className="w-fit rounded-[4px] border border-ink bg-ink px-6 py-3 text-sm font-medium text-parchment transition-colors hover:border-driftwood hover:bg-driftwood disabled:opacity-60"
             >
               {submitting
                 ? "Processando…"
@@ -389,35 +406,35 @@ export function Checkout() {
                   : "Ir para o pagamento"}
             </button>
 
-            <p className="text-[11px] leading-relaxed opacity-60">
+            <p className="text-[11px] leading-relaxed text-mist">
               O valor cobrado é o preço do plano. As taxas do meio de pagamento ficam por conta da
               autoescola.
             </p>
           </form>
 
-          <aside className="flex flex-col gap-3 rounded-[6px] bg-spice p-6">
-            <span className="w-fit rounded-full border border-cardamom px-3 py-1 text-[10px] uppercase tracking-[0.12em]">
+          <aside className="flex flex-col gap-3 rounded-[4px] border border-stone bg-bone p-6 shadow-[0_14px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(38,37,30,0.06)]">
+            <span className="inline-flex w-fit items-center rounded-[4px] border border-linen bg-linen px-3 py-1 font-mono text-[11px] uppercase tracking-[0.004em] text-ink">
               {plan.category}
             </span>
-            <h2 className="font-display text-2xl uppercase leading-tight">{plan.name}</h2>
-            <p className="font-display text-4xl leading-none">
+            <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.01em] text-ink">{plan.name}</h2>
+            <p className="font-display text-[32px] font-medium leading-none tracking-[-0.02em] text-ink">
               {formatCentsToBRL(plan.priceCents)}
             </p>
-            <p className="text-[12px] opacity-70">
+            <p className="text-[12px] text-mist">
               {plan.maxInstallments > 1
                 ? `Cartão em até ${plan.maxInstallments}x`
                 : "Pagamento à vista"}
             </p>
 
             {plan.description ? (
-              <p className="text-sm leading-relaxed opacity-85">{plan.description}</p>
+              <p className="text-sm leading-relaxed text-driftwood">{plan.description}</p>
             ) : null}
 
             {plan.includes.length > 0 ? (
-              <ul className="flex flex-col gap-1.5 text-sm opacity-90">
+              <ul className="flex flex-col gap-1.5 text-sm text-driftwood">
                 {plan.includes.map((item) => (
                   <li key={item} className="flex gap-2">
-                    <span aria-hidden="true">✓</span>
+                    <span aria-hidden="true" className="text-forest">✓</span>
                     {item}
                   </li>
                 ))}
