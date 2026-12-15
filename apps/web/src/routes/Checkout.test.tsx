@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { Checkout, checkoutRequestKey } from "./Checkout";
+import { Checkout, checkoutRequestKey, errorMessage } from "./Checkout";
 import { PaymentStatus } from "./PaymentStatus";
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual("@/lib/api");
@@ -124,6 +124,36 @@ describe("Checkout", () => {
 
     expect(submit).toBeDisabled();
     expect(whatsappConsent).not.toBeChecked();
+  });
+});
+
+describe("errorMessage — mensagem ao pagador por categoria", () => {
+  const GENERIC = "Não foi possível criar a cobrança. Tente de novo.";
+
+  it("400/409/422: mostra a mensagem segura recebida", () => {
+    expect(errorMessage(new ApiError(400, "Informe a data de nascimento"))).toBe(
+      "Informe a data de nascimento",
+    );
+    expect(
+      errorMessage(new ApiError(409, "Esta chave de idempotência já foi usada com outros dados")),
+    ).toBe("Esta chave de idempotência já foi usada com outros dados");
+    expect(errorMessage(new ApiError(422, "UF inválida"))).toBe("UF inválida");
+  });
+
+  it("503: mostra a mensagem amigável padronizada do backend", () => {
+    const friendly =
+      "Não foi possível iniciar o pagamento agora. Tente novamente em instantes; se persistir, fale com a autoescola.";
+    expect(errorMessage(new ApiError(503, friendly))).toBe(friendly);
+  });
+
+  it("outro 5xx desconhecido: genérico, sem vazar detalhes do gateway", () => {
+    const shown = errorMessage(new ApiError(500, "unauthorized — Asaas"));
+    expect(shown).toBe(GENERIC);
+    expect(shown).not.toContain("Asaas");
+  });
+
+  it("erro de rede/desconhecido: genérico", () => {
+    expect(errorMessage(new Error("fetch failed"))).toBe(GENERIC);
   });
 });
 

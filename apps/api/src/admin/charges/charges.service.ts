@@ -18,6 +18,13 @@ import { computeRefund } from "./refund-policy";
 
 export type RefundInput = { reason: string };
 
+/**
+ * Transações interativas contra o pooler remoto: o default de 5s do Prisma
+ * estoura com RTT alto (P2028 "Transaction not found") — markPaid roda
+ * provisioning + outbox na mesma tx e precisa da folga.
+ */
+const TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 };
+
 @Injectable()
 export class AdminChargesService {
   private readonly asaas = new AsaasClient();
@@ -279,7 +286,7 @@ export class AdminChargesService {
       });
 
       return marked;
-    });
+    }, TX_OPTIONS);
 
     // Envio é assíncrono (outbox/cron); flush best-effort não bloqueia a resposta.
     void this.notifications.processPending().catch(() => undefined);

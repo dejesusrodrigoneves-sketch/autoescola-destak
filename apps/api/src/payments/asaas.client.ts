@@ -4,13 +4,18 @@ const TIMEOUT_MS = 30_000;
 
 export class AsaasError extends Error {
   readonly status: number;
+  readonly code: string | null;
+  readonly description: string;
   readonly body: unknown;
 
   constructor(status: number, message: string, body: unknown) {
     super(message);
     this.name = "AsaasError";
     this.status = status;
+    this.description = message;
     this.body = body;
+    const code = (body as { errors?: { code?: unknown }[] } | null)?.errors?.[0]?.code;
+    this.code = typeof code === "string" ? code : null;
   }
 }
 

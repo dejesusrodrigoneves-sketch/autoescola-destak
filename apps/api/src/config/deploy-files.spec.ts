@@ -9,10 +9,14 @@ describe("railway.json — deploy com migration comprovada", () => {
     deploy: Record<string, unknown>;
   };
 
-  it("roda prisma migrate deploy antes de subir a API", () => {
-    expect(railway.deploy.preDeployCommand).toBe(
-      "pnpm --filter @destak/api exec prisma migrate deploy",
+  it("roda prisma migrate deploy e regenera o client antes de subir a API (plano 2026-12-14)", () => {
+    const command = String(railway.deploy.preDeployCommand);
+    expect(command).toBe(
+      "pnpm --filter @destak/api exec prisma migrate deploy && pnpm --filter @destak/api exec prisma generate",
     );
+    // O generate precisa vir DEPOIS do migrate: elimina a janela "imagem com
+    // client velho + banco recém-migrado" (P2028 / validação de colunas novas).
+    expect(command.indexOf("migrate deploy")).toBeLessThan(command.indexOf("prisma generate"));
   });
 
   it("start path, réplica única e healthcheck corretos", () => {

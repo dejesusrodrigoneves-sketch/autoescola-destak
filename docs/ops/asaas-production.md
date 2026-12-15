@@ -34,12 +34,38 @@ Modelo de registro de evidência (preencher uma linha por validação):
    VITE_API_URL=https://api.destak.com.br/api/v1
    SITE_URL=https://www.destak.com.br
    API_URL=https://api.destak.com.br/api/v1
+   # Opcional: habilita o callback da fatura hospedada (cartão). Deve ser o MESMO
+   # hostname de APP_PUBLIC_URL e estar cadastrado no painel (seção Callback abaixo).
+   # ASAAS_CALLBACK_DOMAIN=www.destak.com.br
    ```
 
 5. Backup do banco de produção antes de qualquer migration. Evidência: data/hora e local do
    backup na tabela de evidências.
 
 **Rollback da fase:** nenhuma cobrança existe ainda; basta não prosseguir.
+
+---
+
+## Callback da fatura hospedada (cartão de crédito)
+
+O checkout envia `callback.successUrl` apenas para **CREDIT_CARD** (o pagador está dentro da
+fatura hospedada e precisa voltar para `/pagamento/:publicToken`). **PIX e BOLETO não enviam
+callback**: o Pix é pago no app do banco com o código exibido na nossa página, o boleto abre a
+fatura por link, e a confirmação é por webhook + polling.
+
+- **Exigência do Asaas:** com callback presente, o domínio da URL precisa estar cadastrado na
+  conta. Sem cadastro, o gateway responde `400` com
+  `Não há nenhum domínio configurado em sua conta. Cadastre um site em Minha Conta na aba Informações.`
+- **Cadastro:** **Minha Conta → Informações** → cadastrar o domínio exatamente igual ao host de
+  `APP_PUBLIC_URL` (ex.: `www.destak.com.br`).
+- **Env opcional:** `ASAAS_CALLBACK_DOMAIN` (hostname, ex.: `www.destak.com.br`). **Ausente =
+  callback desligado**; divergente do hostname de `APP_PUBLIC_URL` = desligado em runtime com
+  warning (e a validação de produção **rejeita** a divergência no boot).
+- **Rede de segurança:** se o Asaas rejeitar o POST por causa do callback, a API repete **uma
+  única vez sem callback** — a cobrança é criada (o pagamento não é perdido); só o redirect
+  automático fica degradado até o domínio estar cadastrado.
+- Configure a env **antes do deploy** para não desligar silenciosamente um redirect que hoje
+  funciona. Remover a env também desativa o caminho de retry (rollback simples).
 
 ---
 
@@ -86,9 +112,9 @@ Modelo de registro de evidência (preencher uma linha por validação):
 2. Criar um plano de validação de **baixo valor**, não divulgado.
 3. Criar um **Pix controlado** e confirmar `asaasPaymentId`, `externalReference`, `invoiceUrl`
    e o retorno do navegador.
-4. Após pagar, verificar: `PAYMENT_RECEIVED` → `PAID` **uma única vez** e **uma única
-   notificação** para a escola. `PAYMENT_CONFIRMED` antes do `RECEIVED` não pode pagar nem
-   avisar (é telemetria).
+4. Após pagar, verificar: `PAYMENT_RECEIVED` → `PAID` **uma única vez** e as **duas notificações**
+   do outbox (escola + aluno — decisão D1 de 10/12/2026) sem duplicata. `PAYMENT_CONFIRMED` antes
+   do `RECEIVED` não pode pagar nem avisar (é telemetria).
 5. Repetir o evento e confirmar ausência de efeitos duplicados (cobrança e notificação).
 6. Testar timeout, falha e reprocessamento pelo worker antes de abrir tráfego.
 7. Validar cartão separadamente, com operação autorizada de baixo valor e estorno dentro de
@@ -110,6 +136,26 @@ conferida no Asaas × banco.
   antigas. **Não apagar eventos nem trocar o token durante incidente.**
 - Restore de backup: demonstrado e registrado (data, executor e resultado) antes da liberação
   ampla.
+
+## Triagem de charges em RECONCILE
+
+`RECONCILE` significa "falha do gateway em um ponto ambíguo": a cobrança pode ou não existir no
+Asaas. Procedimento (vale também para os incidentes de 14/12/2026):
+
+1. Listar as pendências:
+
+   ```sql
+   SELECT id, "externalReference", "gatewayError", "updatedAt"
+   FROM "Charge" WHERE "gatewayState" = 'RECONCILE'
+   ORDER BY "updatedAt" DESC;
+   ```
+
+2. Para cada uma, localizar o pagamento no Asaas pela correlação **`externalReference`**
+   (`GET /v3/payments?externalReference=...` via painel ou API).
+3. **Nunca criar nova cobrança** para "resolver" uma charge ambígua sem antes confirmar que
+   nenhum pagamento foi criado no gateway (risco de cobrança duplicada).
+4. Confirmado o estado no Asaas: atualizar o estado local (marcar pago/estornar conforme o
+   gateway) ou cancelar a cobrança local se o gateway não tiver nada.
 
 ## Gate final manual (assinatura do responsável)
 

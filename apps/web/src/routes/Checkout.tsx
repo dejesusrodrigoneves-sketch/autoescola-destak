@@ -32,8 +32,18 @@ const methodLabel: Record<Method, { title: string; hint: string }> = {
   CREDIT_CARD: { title: "Cartão", hint: "você paga na página segura do Asaas" },
 };
 
-function errorMessage(cause: unknown): string {
-  if (cause instanceof ApiError) return cause.message;
+/**
+ * Mensagem ao pagador por categoria: validações acionáveis (400/409/422) e o
+ * 503 padronizado mostram a mensagem do nosso backend; qualquer outro 5xx,
+ * erro de rede ou exceção desconhecida mostra texto genérico — nunca vaza
+ * detalhes do gateway.
+ */
+export function errorMessage(cause: unknown): string {
+  if (cause instanceof ApiError) {
+    if (cause.status === 400 || cause.status === 409 || cause.status === 422 || cause.status === 503) {
+      return cause.message;
+    }
+  }
   return "Não foi possível criar a cobrança. Tente de novo.";
 }
 

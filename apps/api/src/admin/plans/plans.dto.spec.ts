@@ -31,6 +31,19 @@ describe("CreatePlanDto — categoria de 1 caractere (A/B)", () => {
   it("rejeita valor zero com mensagem clara", async () => {
     const errors = await validate(makeDto({ priceCents: 0 }));
     const priceError = errors.find((e) => e.property === "priceCents");
-    expect(priceError?.constraints?.min).toBe("O valor precisa ser maior que zero");
+    expect(priceError?.constraints?.min).toBe(
+      "O preço mínimo do plano é R$ 5,00 (limite do gateway de pagamento).",
+    );
+  });
+
+  it("rejeita preço abaixo do mínimo do gateway (499 centavos)", async () => {
+    const errors = await validate(makeDto({ priceCents: 499 }));
+    const priceError = errors.find((e) => e.property === "priceCents");
+    expect(priceError?.constraints?.min).toContain("R$ 5,00");
+  });
+
+  it("aceita o mínimo do gateway (500 centavos)", async () => {
+    const errors = await validate(makeDto({ priceCents: 500 }));
+    expect(errors.find((e) => e.property === "priceCents")).toBeUndefined();
   });
 });

@@ -146,7 +146,15 @@ describe("Fluxo financeiro production-like (e2e)", () => {
         cpf: "52998224725",
         phone: "11999999999",
         method,
+        birthDate: "1990-04-12",
+        address: "Rua das Flores",
+        addressNumber: "123",
+        province: "Centro",
+        postalCode: "22010-000",
+        city: "Rio de Janeiro",
+        state: "RJ",
         consentTerms: true,
+        consentWhatsapp: true,
       })
       .expect(201);
 
@@ -191,7 +199,9 @@ describe("Fluxo financeiro production-like (e2e)", () => {
     const paid = await chargeById(id);
     expect(paid?.status).toBe("PAID");
     expect(paid?.paidAt).not.toBeNull();
-    expect(await notificationsFor(id)).toBe(1);
+    // D1 (2026-12-10): PAID enfileira DUAS mensagens por cobrança — escola +
+    // aluno (dedupeKey :school/:aluno). Duplicata do webhook não soma.
+    expect(await notificationsFor(id)).toBe(2);
 
     // Payload persistido sanitizado: sem cartao nem token.
     const event = await db.webhookEvent.findUnique({ where: { eventId: evt("received") } });
@@ -201,7 +211,7 @@ describe("Fluxo financeiro production-like (e2e)", () => {
     await postWebhook(receivedBody(evt("received"), charge!)).expect(200);
 
     expect((await chargeById(id))?.status).toBe("PAID");
-    expect(await notificationsFor(id)).toBe(1);
+    expect(await notificationsFor(id)).toBe(2);
   }, 60_000);
 
   it("estorno parcial acumula até REFUNDED preservando os itens", async () => {
@@ -268,7 +278,7 @@ describe("Fluxo financeiro production-like (e2e)", () => {
     expect(flagged?.chargebackStatus).toBe("REQUESTED");
     expect(flagged?.chargebackReason).toBe("NEW_FUTURE_REASON");
     expect(flagged?.status).toBe("PAID");
-    expect(await notificationsFor(pixId)).toBe(1);
+    expect(await notificationsFor(pixId)).toBe(2);
   }, 60_000);
 
   it("worker × entrega simultânea: um único efeito", async () => {
@@ -294,7 +304,7 @@ describe("Fluxo financeiro production-like (e2e)", () => {
 
     expect(delivery.body.received).toBe(true);
     expect((await chargeById(id))?.status).toBe("PAID");
-    expect(await notificationsFor(id)).toBe(1);
+    expect(await notificationsFor(id)).toBe(2);
 
     // Conflito de transacao na corrida e legitimo: o perdedor volta para FAILED
     // e o worker conclui depois. O efeito financeiro continua unico.
@@ -311,6 +321,6 @@ describe("Fluxo financeiro production-like (e2e)", () => {
     expect(event?.status).toBe("PROCESSED");
     expect(event?.processingAt).toBeNull();
     expect((await chargeById(id))?.status).toBe("PAID");
-    expect(await notificationsFor(id)).toBe(1);
+    expect(await notificationsFor(id)).toBe(2);
   }, 60_000);
 });

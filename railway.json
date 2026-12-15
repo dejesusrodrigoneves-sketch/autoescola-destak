@@ -5,7 +5,7 @@
     "dockerfilePath": "apps/api/Dockerfile"
   },
   "deploy": {
-    "preDeployCommand": "pnpm --filter @destak/api exec prisma migrate deploy",
+    "preDeployCommand": "pnpm --filter @destak/api exec prisma migrate deploy && pnpm --filter @destak/api exec prisma generate",
     "startCommand": "node apps/api/dist/main.js",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 60,

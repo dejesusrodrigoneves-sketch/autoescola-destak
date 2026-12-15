@@ -62,4 +62,15 @@ describe("runbook de produção Asaas — completude operacional", () => {
     expect(runbook).not.toMatch(/\$aact_(prod|hmlg)_[A-Za-z0-9]/);
     expect(runbook).not.toMatch(/EVOLUTION_API_KEY=\S+/);
   });
+
+  it("documenta o callback da fatura hospedada e a env opcional (plano 2026-12-14)", () => {
+    expect(runbook).toContain("Não há nenhum domínio configurado");
+    expect(runbook).toContain("ASAAS_CALLBACK_DOMAIN");
+    expect(runbook).toContain("Minha Conta");
+  });
+
+  it("orienta a triagem de charges em RECONCILE com correlação por externalReference", () => {
+    expect(runbook).toContain("RECONCILE");
+    expect(runbook).toContain("Nunca criar nova cobrança");
+  });
 });

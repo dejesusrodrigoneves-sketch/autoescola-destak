@@ -25,7 +25,7 @@ export class CreatePlanDto {
   description?: string;
 
   @IsInt({ message: "Valor em centavos" })
-  @Min(1, { message: "O valor precisa ser maior que zero" })
+  @Min(500, { message: "O preço mínimo do plano é R$ 5,00 (limite do gateway de pagamento)." })
   priceCents!: number;
 
   @IsInt()
@@ -67,7 +67,7 @@ export class UpdatePlanDto {
 
   @IsOptional()
   @IsInt()
-  @Min(1, { message: "O valor precisa ser maior que zero" })
+  @Min(500, { message: "O preço mínimo do plano é R$ 5,00 (limite do gateway de pagamento)." })
   priceCents?: number;
 
   @IsOptional()

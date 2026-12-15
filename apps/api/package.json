@@ -5,9 +5,9 @@
   "description": "API da Autoescola Destak (NestJS)",
   "scripts": {
     "postinstall": "prisma generate",
-    "dev": "pnpm --filter @destak/shared build && nest start --watch",
-    "dev:fast": "nest build && node dist/main.js",
-    "build": "pnpm --filter @destak/shared build && nest build",
+    "dev": "pnpm --filter @destak/shared build && prisma generate && nest start --watch",
+    "dev:fast": "prisma generate && nest build && node dist/main.js",
+    "build": "pnpm --filter @destak/shared build && prisma generate && nest build",
     "start": "node dist/main.js",
     "lint": "eslint src test",
     "typecheck": "pnpm --filter @destak/shared build && tsc --noEmit -p tsconfig.json",

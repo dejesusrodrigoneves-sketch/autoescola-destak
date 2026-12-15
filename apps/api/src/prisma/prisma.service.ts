@@ -14,6 +14,7 @@ export type DatabaseStatus = "ok" | "error" | "skip" | "schema-outdated";
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   private client: PrismaClient | null = null;
+  private schemaProbe: { at: number; ok: boolean } | null = null;
 
   async onModuleInit(): Promise<void> {
     if (!process.env.DATABASE_URL) {
@@ -25,6 +26,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       this.client = new PrismaClient();
       await this.client.$connect();
       this.logger.log("Banco conectado.");
+
+      // Decisão de boot (plano 2026-12-14): subir NÃO-pronto em vez de falhar
+      // rápido — a API já serve conteúdo público sem banco; o health sinaliza
+      // schema-outdated e as rotas de pagamento respondem 503 limpas até corrigir.
+      if (this.client && !(await this.schemaReady())) {
+        this.logger.error(
+          "Schema do banco/Prisma Client desatualizado: rode 'pnpm --filter @destak/api exec prisma migrate deploy', rode 'prisma generate' e reinicie a API. Rotas de pagamento falham até lá.",
+        );
+      }
     } catch {
       this.logger.error("Falha ao conectar no banco. A API segue com conteudo padrao.");
       this.client = null;
@@ -54,18 +64,26 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Prova leve de que o schema esperado existe: consulta uma coluna adicionada
-   * pela ultima migration. Se faltar, o banco esta desatualizado e as rotas vao
-   * dar 500 — o health precisa avisar (schema-outdated) em vez de parecer ok.
+   * Prova de que o schema esperado existe — sondagem TIPADA (canário):
+   * `charge.findFirst({ select: { consentWhatsapp: true } })` valida as colunas
+   * da migration mais recente E os metadados do client gerado. Um Prisma Client
+   * velho lança PrismaClientValidationError mesmo com o banco atualizado —
+   * exatamente o drift que a sondagem antiga ($queryRaw) não via.
+   * Cache de 30s: o health consulta a cada probe sem bater no banco sempre.
    */
   async schemaReady(): Promise<boolean> {
     if (!process.env.DATABASE_URL) return true;
     if (!this.client) return false;
 
+    const cached = this.schemaProbe;
+    if (cached && Date.now() - cached.at < 30_000) return cached.ok;
+
     try {
-      await this.client.$queryRaw`SELECT "authVersion" FROM "User" LIMIT 1`;
+      await this.client.charge.findFirst({ select: { consentWhatsapp: true }, take: 1 });
+      this.schemaProbe = { at: Date.now(), ok: true };
       return true;
     } catch {
+      this.schemaProbe = { at: Date.now(), ok: false };
       return false;
     }
   }

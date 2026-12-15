@@ -1,5 +1,7 @@
 import { Catch, HttpException, Logger, type ArgumentsHost, type ExceptionFilter } from "@nestjs/common";
 import type { Request, Response } from "express";
+import { AsaasError } from "../payments/asaas.client";
+import { PAYMENT_START_UNAVAILABLE_MESSAGE } from "../payments/asaas-errors";
 import { REQUEST_ID_HEADER } from "./request-id.middleware";
 
 type ErrorBody = {
@@ -28,8 +30,22 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? (response.getHeader(REQUEST_ID_HEADER) as string)
         : null);
 
+    // Nunca reescrever uma resposta já enviada: registra (método/rota/nome do
+    // erro) e encerra com segurança para não pendurar o socket nem mascarar
+    // a resposta original.
+    if (response.headersSent) {
+      this.logger.error(
+        `Resposta já enviada ${request.method} ${request.originalUrl ?? request.url} [${requestId ?? "sem-id"}]: ${exception instanceof Error ? exception.name : String(exception)}`,
+      );
+      if (!response.writableEnded) response.end();
+      return;
+    }
+
     const isHttp = exception instanceof HttpException;
-    const status = isHttp ? exception.getStatus() : 500;
+    // Rede de segurança: um AsaasError que escape de qualquer rota vira 503
+    // amigável (os catches específicos do checkout têm precedência por rodar antes).
+    const isGateway = exception instanceof AsaasError;
+    const status = isHttp ? exception.getStatus() : isGateway ? 503 : 500;
 
     const payload = isHttp ? exception.getResponse() : undefined;
     const message =
@@ -37,13 +53,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? (payload as { message: string | string[] }).message
         : isHttp
           ? exception.message
-          : "Internal server error";
+          : isGateway
+            ? PAYMENT_START_UNAVAILABLE_MESSAGE
+            : "Internal server error";
     const error =
       typeof payload === "object" && payload !== null && "error" in payload
         ? String((payload as { error: unknown }).error)
         : isHttp
           ? exception.name
-          : "Internal Server Error";
+          : isGateway
+            ? "Service Unavailable"
+            : "Internal Server Error";
 
     if (!isHttp) {
       this.logger.error(

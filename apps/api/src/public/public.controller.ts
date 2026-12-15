@@ -11,6 +11,20 @@ import { PrismaService } from "../prisma/prisma.service";
  */
 const PUBLIC_CACHE = "public, max-age=30, stale-while-revalidate=300";
 
+/**
+ * Comparação fraca de If-None-Match (RFC 7232): casa a ETag exata, o formato
+ * forte recebido (sem W/), listas separadas por vírgula e '*'.
+ */
+export function etagMatches(header: string | string[] | undefined, etag: string): boolean {
+  const value = Array.isArray(header) ? header.join(",") : header;
+  if (!value) return false;
+  const weak = (candidate: string) => candidate.trim().replace(/^W\//, "");
+  return value.split(",").some((candidate) => {
+    const trimmed = candidate.trim();
+    return trimmed === "*" || weak(trimmed) === weak(etag);
+  });
+}
+
 /** Envia JSON com ETag: cliente com a mesma assinatura recebe 304 vazio. */
 function sendWithEtag(res: Response, payload: unknown): void {
   const body = JSON.stringify(payload);
@@ -19,7 +33,7 @@ function sendWithEtag(res: Response, payload: unknown): void {
   res.setHeader("Cache-Control", PUBLIC_CACHE);
   res.setHeader("ETag", etag);
 
-  if (res.req?.headers["if-none-match"] === etag) {
+  if (etagMatches(res.req?.headers["if-none-match"], etag)) {
     res.status(304).end();
     return;
   }
@@ -36,23 +50,23 @@ export class PublicController {
   ) {}
 
   @Get("content")
-  async content(@Res({ passthrough: true }) res: Response) {
+  async content(@Res() res: Response) {
     sendWithEtag(res, await this.publicService.getContent());
   }
 
   @Get("plans")
-  async plans(@Res({ passthrough: true }) res: Response) {
+  async plans(@Res() res: Response) {
     sendWithEtag(res, await this.publicService.getPlans());
   }
 
   @Get("settings")
-  async settings(@Res({ passthrough: true }) res: Response) {
+  async settings(@Res() res: Response) {
     sendWithEtag(res, await this.publicService.getSettings());
   }
 
   /** Itens publicados dos dois carrosseis, na ordem definida pelo admin. */
   @Get("carousels")
-  async carousels(@Res({ passthrough: true }) res: Response) {
+  async carousels(@Res() res: Response) {
     const db = this.prisma.db;
 
     if (!db) {

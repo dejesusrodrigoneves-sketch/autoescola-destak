@@ -75,6 +75,15 @@ const REFUND_EVENTS = new Set([
 const FINAL_EVENT_STATES = new Set(["PROCESSED", "IGNORED", "UNMATCHED"]);
 const RETRY_DELAY_MS = 60_000;
 
+/**
+ * Transações interativas contra o pooler remoto: o default de 5s do Prisma
+ * estoura com RTT alto e aparece como P2028 ("Transaction not found") — a
+ * transação fecha no meio e as queries seguintes falham (e o Postgres entra
+ * em 25P02 "transaction aborted"). Provisioning + outbox dentro da mesma tx
+ * precisam da folga.
+ */
+const TX_OPTIONS = { timeout: 30_000, maxWait: 10_000 };
+
 function assertWebhookBody(body: unknown): asserts body is AsaasWebhookBody {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new BadRequestException("Payload de webhook inválido");
@@ -298,7 +307,7 @@ export class WebhookService {
           processingAt: null,
         },
         });
-      });
+      }, TX_OPTIONS);
       this.logger.warn(`Chargeback ${chargebackStatus} na cobrança ${charge.id}.`);
       return { received: true };
     }
@@ -383,7 +392,7 @@ export class WebhookService {
           processingAt: null,
         },
       });
-    });
+    }, TX_OPTIONS);
 
     return { received: true };
   }
@@ -514,7 +523,7 @@ export class WebhookService {
           processingAt: null,
         },
       });
-    });
+    }, TX_OPTIONS);
 
     return { received: true };
   }

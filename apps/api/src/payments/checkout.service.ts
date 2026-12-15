@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
@@ -9,7 +10,21 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type { ChargeMethod, ChargeStatus, PrismaClient } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { AsaasClient, centsToDecimal, toAsaasDate, type AsaasPayment } from "./asaas.client";
+import {
+  AsaasClient,
+  AsaasError,
+  centsToDecimal,
+  toAsaasDate,
+  type AsaasPayment,
+} from "./asaas.client";
+import {
+  isAsaasCallbackDomainError,
+  isAsaasMinValueError,
+  MIN_CHARGE_CENTS,
+  MIN_CHARGE_MESSAGE,
+  PAYMENT_START_UNAVAILABLE_MESSAGE,
+} from "./asaas-errors";
+import { resolveAsaasCallbackUrl } from "./asaas-callback";
 
 export type CheckoutInput = {
   idempotencyKey: string;
@@ -121,6 +136,7 @@ function parseBirthDate(value: string | undefined): Date | null {
 @Injectable()
 export class CheckoutService {
   private readonly asaas = new AsaasClient();
+  private readonly logger = new Logger(CheckoutService.name);
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -145,15 +161,48 @@ export class CheckoutService {
     };
   }
 
-  private async recordGatewayError(db: PrismaClient, chargeId: string, error: unknown) {
-    await db.charge.update({
-      where: { id: chargeId },
-      data: {
-        gatewayState: "RECONCILE",
-        // Nao persistir resposta bruta: pode conter dados sensiveis da integracao.
-        gatewayError: error instanceof Error ? error.name : "Error",
-      },
-    });
+  /**
+   * Persiste a falha do gateway sem nunca mascarar o erro principal: uma
+   * falha secundária de banco é só warn e não substitui o 503 esperado.
+   */
+  private async safeRecordGatewayError(db: PrismaClient, chargeId: string, error: unknown) {
+    try {
+      await db.charge.update({
+        where: { id: chargeId },
+        data: {
+          gatewayState: "RECONCILE",
+          // Nao persistir resposta bruta: pode conter dados sensiveis da integracao.
+          gatewayError: error instanceof Error ? error.name : "Error",
+        },
+      });
+    } catch (secondary) {
+      this.logger.warn(
+        `Falha ao gravar gatewayError da cobrança ${chargeId}: ${secondary instanceof Error ? secondary.name : "Error"}`,
+      );
+    }
+  }
+
+  /**
+   * Registro interno estruturado + erro seguro ao pagador. Log permitido:
+   * chargeId, contexto, nome do erro, status e code do Asaas. Nunca corpo
+   * bruto, dados pessoais além do necessário ou chave de API.
+   */
+  private async failPayment(
+    db: PrismaClient,
+    chargeId: string,
+    cause: unknown,
+    context: string,
+  ): Promise<never> {
+    const asaas = cause instanceof AsaasError ? cause : null;
+    const alert = asaas && (asaas.status === 401 || asaas.status === 403) ? "OP-ALERT" : "GATEWAY";
+    this.logger.error(
+      `${alert} ${context} cobrança ${chargeId}: ${cause instanceof Error ? cause.name : String(cause)}${asaas ? ` status=${asaas.status} code=${asaas.code ?? "-"}` : ""}`,
+    );
+    await this.safeRecordGatewayError(db, chargeId, cause);
+    if (isAsaasMinValueError(cause)) {
+      throw new BadRequestException(MIN_CHARGE_MESSAGE);
+    }
+    throw new ServiceUnavailableException(PAYMENT_START_UNAVAILABLE_MESSAGE);
   }
 
   async create(input: CheckoutInput) {
@@ -171,6 +220,15 @@ export class CheckoutService {
 
     if (!plan || !plan.active) {
       throw new NotFoundException("Plano não encontrado ou inativo");
+    }
+
+    // Defesa em profundidade: a origem (DTO do plano) já impede preço baixo;
+    // aqui protege o pagador caso um plano inválido exista no banco.
+    if (plan.priceCents < MIN_CHARGE_CENTS) {
+      this.logger.warn(
+        `Plano ${plan.id} com priceCents=${plan.priceCents} abaixo do mínimo do gateway`,
+      );
+      throw new BadRequestException(MIN_CHARGE_MESSAGE);
     }
 
     const cpf = input.cpf.replace(/\D/g, "");
@@ -321,8 +379,7 @@ export class CheckoutService {
           },
         })) as StoredCharge;
       } catch (error) {
-        await this.recordGatewayError(db, current.id, error);
-        throw error;
+        await this.failPayment(db, current.id, error, "createCustomer");
       }
     }
 
@@ -342,25 +399,52 @@ export class CheckoutService {
       }
 
       if (!payment) {
+        const decision = resolveAsaasCallbackUrl(process.env, current.publicToken, current.method);
+        if (decision.reason) {
+          this.logger.warn(
+            `Callback do Asaas desligado (${decision.reason}) para a cobrança ${current.id}`,
+          );
+        }
+        // Payload idêntico nas duas tentativas; o retry remove apenas o callback.
+        const paymentPayload = {
+          customer: customerId,
+          billingType: current.method,
+          value: centsToDecimal(current.amountCents),
+          dueDate: current.dueDate ? toAsaasDate(current.dueDate) : toAsaasDate(new Date()),
+          description: current.description ?? plan.name,
+          externalReference: current.externalReference,
+          ...(current.installments > 1 ? { installmentCount: current.installments } : {}),
+        };
+
         try {
           payment = await this.asaas.createPayment({
-            customer: customerId,
-            billingType: current.method,
-            value: centsToDecimal(current.amountCents),
-            dueDate: current.dueDate ? toAsaasDate(current.dueDate) : toAsaasDate(new Date()),
-            description: current.description ?? plan.name,
-            externalReference: current.externalReference,
-            ...(current.installments > 1 ? { installmentCount: current.installments } : {}),
-            callbackSuccessUrl: `${process.env.APP_PUBLIC_URL ?? "http://localhost:5173"}/pagamento/${current.publicToken}`,
+            ...paymentPayload,
+            ...(decision.url ? { callbackSuccessUrl: decision.url } : {}),
           });
-        } catch (error) {
+        } catch (cause) {
           payment = await this.asaas
             .findPaymentByExternalReference(current.externalReference)
             .catch(() => null);
 
+          // Retry ÚNICO, restrito ao erro de domínio/callback e apenas quando o
+          // primeiro POST realmente enviou callback. 5xx/rede NUNCA repetem o
+          // POST automaticamente: pode criar cobrança duplicada — reconciliar
+          // e, sem resposta, deixar em RECONCILE para conciliação manual.
+          if (!payment && decision.url && isAsaasCallbackDomainError(cause)) {
+            try {
+              payment = await this.asaas.createPayment({ ...paymentPayload });
+            } catch (retryCause) {
+              payment = await this.asaas
+                .findPaymentByExternalReference(current.externalReference)
+                .catch(() => null);
+              if (!payment) {
+                throw await this.failPayment(db, current.id, retryCause, "createPayment-retry");
+              }
+            }
+          }
+
           if (!payment) {
-            await this.recordGatewayError(db, current.id, error);
-            throw error;
+            throw await this.failPayment(db, current.id, cause, "createPayment");
           }
         }
       }
