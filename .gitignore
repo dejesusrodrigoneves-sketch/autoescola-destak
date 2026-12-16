@@ -20,3 +20,6 @@ uploads/
 !.vscode/extensions.json
 .idea/
 session.md
+mockups/
+docs/
+.superpowers/
